@@ -1,0 +1,16 @@
+{
+  "name": "worker-crash",
+  "workers": 8,
+  "worker_processes": 2,
+  "lease_ms": 550,
+  "request_timeout_ms": 250,
+  "max_attempts": 10,
+  "healthy_receiver_ms": 20,
+  "fail_after_effect_every_n_jobs": 37,
+  "measure_recovery_from_ms": 2200,
+  "deadline_ms": 8000,
+  "worker_crash": {"after_ms": 1000, "restart_after_ms": 1000},
+  "tenants": [{"name": "busy"}, {"name": "quiet"}],
+  "load": [{"from_ms": 0, "to_ms": 3500, "jobs_per_second": {"busy": 100, "quiet": 20}}],
+  "limits": {"max_backlog_drain_ms": 1800, "max_fresh_queue_p95_ms": {"quiet": 200}, "max_dead_letters": 0}
+}

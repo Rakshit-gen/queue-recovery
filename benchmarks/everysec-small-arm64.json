@@ -1,0 +1,1041 @@
+{
+  "schema_version": 1,
+  "jobs_per_wave": 12,
+  "trials": [
+    {
+      "profile": "aof-everysec",
+      "appendfsync": "everysec",
+      "round": 1,
+      "accepted_jobs": 24,
+      "missing_at_restart": 0,
+      "missing_after_recovery": 0,
+      "re_admitted": 0,
+      "completed_after_recovery": 20,
+      "dead_lettered_after_recovery": 4,
+      "pending_after_recovery": 0,
+      "duplicate_effects": 0,
+      "suppressed_effect_replays": 4,
+      "effects_without_acknowledgment": 0,
+      "expired_leases": 8,
+      "restart_us": 110215,
+      "reconciliation_and_drain_us": 357486,
+      "enqueue_redis_p95_us": 4234,
+      "before_fault": [
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        },
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        }
+      ],
+      "after_restart": [
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        },
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        }
+      ],
+      "unexpected_findings": [],
+      "expectation_met": true
+    },
+    {
+      "profile": "aof-everysec",
+      "appendfsync": "everysec",
+      "round": 2,
+      "accepted_jobs": 24,
+      "missing_at_restart": 0,
+      "missing_after_recovery": 0,
+      "re_admitted": 0,
+      "completed_after_recovery": 20,
+      "dead_lettered_after_recovery": 4,
+      "pending_after_recovery": 0,
+      "duplicate_effects": 0,
+      "suppressed_effect_replays": 4,
+      "effects_without_acknowledgment": 0,
+      "expired_leases": 8,
+      "restart_us": 106870,
+      "reconciliation_and_drain_us": 365792,
+      "enqueue_redis_p95_us": 3703,
+      "before_fault": [
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        },
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        }
+      ],
+      "after_restart": [
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        },
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        }
+      ],
+      "unexpected_findings": [],
+      "expectation_met": true
+    },
+    {
+      "profile": "aof-everysec",
+      "appendfsync": "everysec",
+      "round": 3,
+      "accepted_jobs": 24,
+      "missing_at_restart": 0,
+      "missing_after_recovery": 0,
+      "re_admitted": 0,
+      "completed_after_recovery": 20,
+      "dead_lettered_after_recovery": 4,
+      "pending_after_recovery": 0,
+      "duplicate_effects": 0,
+      "suppressed_effect_replays": 4,
+      "effects_without_acknowledgment": 0,
+      "expired_leases": 8,
+      "restart_us": 107290,
+      "reconciliation_and_drain_us": 388295,
+      "enqueue_redis_p95_us": 230,
+      "before_fault": [
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        },
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        }
+      ],
+      "after_restart": [
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        },
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        }
+      ],
+      "unexpected_findings": [],
+      "expectation_met": true
+    },
+    {
+      "profile": "aof-everysec",
+      "appendfsync": "everysec",
+      "round": 4,
+      "accepted_jobs": 24,
+      "missing_at_restart": 0,
+      "missing_after_recovery": 0,
+      "re_admitted": 0,
+      "completed_after_recovery": 20,
+      "dead_lettered_after_recovery": 4,
+      "pending_after_recovery": 0,
+      "duplicate_effects": 0,
+      "suppressed_effect_replays": 4,
+      "effects_without_acknowledgment": 0,
+      "expired_leases": 8,
+      "restart_us": 104988,
+      "reconciliation_and_drain_us": 389925,
+      "enqueue_redis_p95_us": 101,
+      "before_fault": [
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        },
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        }
+      ],
+      "after_restart": [
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        },
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        }
+      ],
+      "unexpected_findings": [],
+      "expectation_met": true
+    },
+    {
+      "profile": "aof-everysec",
+      "appendfsync": "everysec",
+      "round": 5,
+      "accepted_jobs": 24,
+      "missing_at_restart": 0,
+      "missing_after_recovery": 0,
+      "re_admitted": 0,
+      "completed_after_recovery": 20,
+      "dead_lettered_after_recovery": 4,
+      "pending_after_recovery": 0,
+      "duplicate_effects": 0,
+      "suppressed_effect_replays": 4,
+      "effects_without_acknowledgment": 0,
+      "expired_leases": 8,
+      "restart_us": 105574,
+      "reconciliation_and_drain_us": 393923,
+      "enqueue_redis_p95_us": 58,
+      "before_fault": [
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        },
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        }
+      ],
+      "after_restart": [
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        },
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        }
+      ],
+      "unexpected_findings": [],
+      "expectation_met": true
+    },
+    {
+      "profile": "aof-everysec",
+      "appendfsync": "everysec",
+      "round": 6,
+      "accepted_jobs": 24,
+      "missing_at_restart": 0,
+      "missing_after_recovery": 0,
+      "re_admitted": 0,
+      "completed_after_recovery": 20,
+      "dead_lettered_after_recovery": 4,
+      "pending_after_recovery": 0,
+      "duplicate_effects": 0,
+      "suppressed_effect_replays": 4,
+      "effects_without_acknowledgment": 0,
+      "expired_leases": 8,
+      "restart_us": 106424,
+      "reconciliation_and_drain_us": 389293,
+      "enqueue_redis_p95_us": 229,
+      "before_fault": [
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        },
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        }
+      ],
+      "after_restart": [
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        },
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        }
+      ],
+      "unexpected_findings": [],
+      "expectation_met": true
+    },
+    {
+      "profile": "aof-everysec",
+      "appendfsync": "everysec",
+      "round": 7,
+      "accepted_jobs": 24,
+      "missing_at_restart": 0,
+      "missing_after_recovery": 0,
+      "re_admitted": 0,
+      "completed_after_recovery": 20,
+      "dead_lettered_after_recovery": 4,
+      "pending_after_recovery": 0,
+      "duplicate_effects": 0,
+      "suppressed_effect_replays": 4,
+      "effects_without_acknowledgment": 0,
+      "expired_leases": 8,
+      "restart_us": 107198,
+      "reconciliation_and_drain_us": 389726,
+      "enqueue_redis_p95_us": 163,
+      "before_fault": [
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        },
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        }
+      ],
+      "after_restart": [
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        },
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        }
+      ],
+      "unexpected_findings": [],
+      "expectation_met": true
+    },
+    {
+      "profile": "aof-everysec",
+      "appendfsync": "everysec",
+      "round": 8,
+      "accepted_jobs": 24,
+      "missing_at_restart": 0,
+      "missing_after_recovery": 0,
+      "re_admitted": 0,
+      "completed_after_recovery": 20,
+      "dead_lettered_after_recovery": 4,
+      "pending_after_recovery": 0,
+      "duplicate_effects": 0,
+      "suppressed_effect_replays": 4,
+      "effects_without_acknowledgment": 0,
+      "expired_leases": 8,
+      "restart_us": 107710,
+      "reconciliation_and_drain_us": 383103,
+      "enqueue_redis_p95_us": 396,
+      "before_fault": [
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        },
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        }
+      ],
+      "after_restart": [
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        },
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        }
+      ],
+      "unexpected_findings": [],
+      "expectation_met": true
+    },
+    {
+      "profile": "aof-everysec",
+      "appendfsync": "everysec",
+      "round": 9,
+      "accepted_jobs": 24,
+      "missing_at_restart": 0,
+      "missing_after_recovery": 0,
+      "re_admitted": 0,
+      "completed_after_recovery": 20,
+      "dead_lettered_after_recovery": 4,
+      "pending_after_recovery": 0,
+      "duplicate_effects": 0,
+      "suppressed_effect_replays": 4,
+      "effects_without_acknowledgment": 0,
+      "expired_leases": 8,
+      "restart_us": 107743,
+      "reconciliation_and_drain_us": 394968,
+      "enqueue_redis_p95_us": 119,
+      "before_fault": [
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        },
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        }
+      ],
+      "after_restart": [
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        },
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        }
+      ],
+      "unexpected_findings": [],
+      "expectation_met": true
+    },
+    {
+      "profile": "aof-everysec",
+      "appendfsync": "everysec",
+      "round": 10,
+      "accepted_jobs": 24,
+      "missing_at_restart": 0,
+      "missing_after_recovery": 0,
+      "re_admitted": 0,
+      "completed_after_recovery": 20,
+      "dead_lettered_after_recovery": 4,
+      "pending_after_recovery": 0,
+      "duplicate_effects": 0,
+      "suppressed_effect_replays": 4,
+      "effects_without_acknowledgment": 0,
+      "expired_leases": 8,
+      "restart_us": 107598,
+      "reconciliation_and_drain_us": 391522,
+      "enqueue_redis_p95_us": 297,
+      "before_fault": [
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        },
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        }
+      ],
+      "after_restart": [
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        },
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        }
+      ],
+      "unexpected_findings": [],
+      "expectation_met": true
+    },
+    {
+      "profile": "aof-everysec",
+      "appendfsync": "everysec",
+      "round": 11,
+      "accepted_jobs": 24,
+      "missing_at_restart": 0,
+      "missing_after_recovery": 0,
+      "re_admitted": 0,
+      "completed_after_recovery": 20,
+      "dead_lettered_after_recovery": 4,
+      "pending_after_recovery": 0,
+      "duplicate_effects": 0,
+      "suppressed_effect_replays": 4,
+      "effects_without_acknowledgment": 0,
+      "expired_leases": 8,
+      "restart_us": 107747,
+      "reconciliation_and_drain_us": 388439,
+      "enqueue_redis_p95_us": 248,
+      "before_fault": [
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        },
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        }
+      ],
+      "after_restart": [
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        },
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        }
+      ],
+      "unexpected_findings": [],
+      "expectation_met": true
+    },
+    {
+      "profile": "aof-everysec",
+      "appendfsync": "everysec",
+      "round": 12,
+      "accepted_jobs": 24,
+      "missing_at_restart": 0,
+      "missing_after_recovery": 0,
+      "re_admitted": 0,
+      "completed_after_recovery": 20,
+      "dead_lettered_after_recovery": 4,
+      "pending_after_recovery": 0,
+      "duplicate_effects": 0,
+      "suppressed_effect_replays": 4,
+      "effects_without_acknowledgment": 0,
+      "expired_leases": 8,
+      "restart_us": 108480,
+      "reconciliation_and_drain_us": 387428,
+      "enqueue_redis_p95_us": 159,
+      "before_fault": [
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        },
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        }
+      ],
+      "after_restart": [
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        },
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        }
+      ],
+      "unexpected_findings": [],
+      "expectation_met": true
+    },
+    {
+      "profile": "aof-everysec",
+      "appendfsync": "everysec",
+      "round": 13,
+      "accepted_jobs": 24,
+      "missing_at_restart": 0,
+      "missing_after_recovery": 0,
+      "re_admitted": 0,
+      "completed_after_recovery": 20,
+      "dead_lettered_after_recovery": 4,
+      "pending_after_recovery": 0,
+      "duplicate_effects": 0,
+      "suppressed_effect_replays": 4,
+      "effects_without_acknowledgment": 0,
+      "expired_leases": 8,
+      "restart_us": 107911,
+      "reconciliation_and_drain_us": 384184,
+      "enqueue_redis_p95_us": 368,
+      "before_fault": [
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        },
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        }
+      ],
+      "after_restart": [
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        },
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        }
+      ],
+      "unexpected_findings": [],
+      "expectation_met": true
+    },
+    {
+      "profile": "aof-everysec",
+      "appendfsync": "everysec",
+      "round": 14,
+      "accepted_jobs": 24,
+      "missing_at_restart": 0,
+      "missing_after_recovery": 0,
+      "re_admitted": 0,
+      "completed_after_recovery": 20,
+      "dead_lettered_after_recovery": 4,
+      "pending_after_recovery": 0,
+      "duplicate_effects": 0,
+      "suppressed_effect_replays": 4,
+      "effects_without_acknowledgment": 0,
+      "expired_leases": 8,
+      "restart_us": 107088,
+      "reconciliation_and_drain_us": 390695,
+      "enqueue_redis_p95_us": 159,
+      "before_fault": [
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        },
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        }
+      ],
+      "after_restart": [
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        },
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        }
+      ],
+      "unexpected_findings": [],
+      "expectation_met": true
+    },
+    {
+      "profile": "aof-everysec",
+      "appendfsync": "everysec",
+      "round": 15,
+      "accepted_jobs": 24,
+      "missing_at_restart": 0,
+      "missing_after_recovery": 0,
+      "re_admitted": 0,
+      "completed_after_recovery": 20,
+      "dead_lettered_after_recovery": 4,
+      "pending_after_recovery": 0,
+      "duplicate_effects": 0,
+      "suppressed_effect_replays": 4,
+      "effects_without_acknowledgment": 0,
+      "expired_leases": 8,
+      "restart_us": 108177,
+      "reconciliation_and_drain_us": 389653,
+      "enqueue_redis_p95_us": 77,
+      "before_fault": [
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        },
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        }
+      ],
+      "after_restart": [
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        },
+        {
+          "at_ms": 0,
+          "fresh_ready": 2,
+          "separate_retry_ready": 0,
+          "delayed": 2,
+          "leased": 4,
+          "accepted": 12,
+          "completed": 2,
+          "dead_lettered": 2,
+          "attempts": 10
+        }
+      ],
+      "unexpected_findings": [],
+      "expectation_met": true
+    }
+  ]
+}

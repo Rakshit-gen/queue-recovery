@@ -1,0 +1,20 @@
+{
+  "name": "slow-receiver",
+  "workers": 12,
+  "worker_processes": 2,
+  "lease_ms": 600,
+  "request_timeout_ms": 300,
+  "max_attempts": 18,
+  "healthy_receiver_ms": 25,
+  "fail_after_effect_every_n_jobs": 29,
+  "measure_recovery_from_ms": 4000,
+  "deadline_ms": 14000,
+  "tenants": [{"name": "busy"}, {"name": "quiet"}],
+  "load": [
+    {"from_ms": 0, "to_ms": 1000, "jobs_per_second": {"busy": 80, "quiet": 20}},
+    {"from_ms": 1000, "to_ms": 4000, "jobs_per_second": {"busy": 180, "quiet": 20}},
+    {"from_ms": 4000, "to_ms": 6000, "jobs_per_second": {"busy": 80, "quiet": 20}}
+  ],
+  "receiver_faults": [{"from_ms": 1000, "to_ms": 4000, "delay_ms": 90, "status": 503}],
+  "limits": {"max_backlog_drain_ms": 3500, "max_fresh_queue_p95_ms": {"quiet": 1000}, "max_dead_letters": 0}
+}

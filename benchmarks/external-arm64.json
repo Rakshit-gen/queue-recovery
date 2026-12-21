@@ -1,0 +1,690 @@
+{
+  "schema_version": 1,
+  "postgres_version": "14.20 (Homebrew)",
+  "trials": [
+    {
+      "mode": "safe",
+      "round": 1,
+      "accepted": 1,
+      "checkpoint": {
+        "effect_ids": [
+          1
+        ],
+        "delivery_attempts": [
+          "original:1"
+        ],
+        "queue": {
+          "ready": 0,
+          "pending": 1
+        }
+      },
+      "final": {
+        "effect_ids": [
+          1
+        ],
+        "delivery_attempts": [
+          "original:1",
+          "replacement:1"
+        ],
+        "queue": {
+          "ready": 0,
+          "pending": 0
+        }
+      },
+      "accepted_without_effect": 0,
+      "kill_to_replacement_outcome_ms": 199,
+      "unexpected_findings": []
+    },
+    {
+      "mode": "ack-first",
+      "round": 1,
+      "accepted": 1,
+      "checkpoint": {
+        "effect_ids": [],
+        "delivery_attempts": [],
+        "queue": {
+          "ready": 0,
+          "pending": 0
+        }
+      },
+      "final": {
+        "effect_ids": [],
+        "delivery_attempts": [],
+        "queue": {
+          "ready": 0,
+          "pending": 0
+        }
+      },
+      "accepted_without_effect": 1,
+      "kill_to_replacement_outcome_ms": 815,
+      "unexpected_findings": []
+    },
+    {
+      "mode": "ack-first",
+      "round": 2,
+      "accepted": 1,
+      "checkpoint": {
+        "effect_ids": [],
+        "delivery_attempts": [],
+        "queue": {
+          "ready": 0,
+          "pending": 0
+        }
+      },
+      "final": {
+        "effect_ids": [],
+        "delivery_attempts": [],
+        "queue": {
+          "ready": 0,
+          "pending": 0
+        }
+      },
+      "accepted_without_effect": 1,
+      "kill_to_replacement_outcome_ms": 815,
+      "unexpected_findings": []
+    },
+    {
+      "mode": "safe",
+      "round": 2,
+      "accepted": 1,
+      "checkpoint": {
+        "effect_ids": [
+          1
+        ],
+        "delivery_attempts": [
+          "original:1"
+        ],
+        "queue": {
+          "ready": 0,
+          "pending": 1
+        }
+      },
+      "final": {
+        "effect_ids": [
+          1
+        ],
+        "delivery_attempts": [
+          "original:1",
+          "replacement:1"
+        ],
+        "queue": {
+          "ready": 0,
+          "pending": 0
+        }
+      },
+      "accepted_without_effect": 0,
+      "kill_to_replacement_outcome_ms": 201,
+      "unexpected_findings": []
+    },
+    {
+      "mode": "safe",
+      "round": 3,
+      "accepted": 1,
+      "checkpoint": {
+        "effect_ids": [
+          1
+        ],
+        "delivery_attempts": [
+          "original:1"
+        ],
+        "queue": {
+          "ready": 0,
+          "pending": 1
+        }
+      },
+      "final": {
+        "effect_ids": [
+          1
+        ],
+        "delivery_attempts": [
+          "original:1",
+          "replacement:1"
+        ],
+        "queue": {
+          "ready": 0,
+          "pending": 0
+        }
+      },
+      "accepted_without_effect": 0,
+      "kill_to_replacement_outcome_ms": 202,
+      "unexpected_findings": []
+    },
+    {
+      "mode": "ack-first",
+      "round": 3,
+      "accepted": 1,
+      "checkpoint": {
+        "effect_ids": [],
+        "delivery_attempts": [],
+        "queue": {
+          "ready": 0,
+          "pending": 0
+        }
+      },
+      "final": {
+        "effect_ids": [],
+        "delivery_attempts": [],
+        "queue": {
+          "ready": 0,
+          "pending": 0
+        }
+      },
+      "accepted_without_effect": 1,
+      "kill_to_replacement_outcome_ms": 815,
+      "unexpected_findings": []
+    },
+    {
+      "mode": "ack-first",
+      "round": 4,
+      "accepted": 1,
+      "checkpoint": {
+        "effect_ids": [],
+        "delivery_attempts": [],
+        "queue": {
+          "ready": 0,
+          "pending": 0
+        }
+      },
+      "final": {
+        "effect_ids": [],
+        "delivery_attempts": [],
+        "queue": {
+          "ready": 0,
+          "pending": 0
+        }
+      },
+      "accepted_without_effect": 1,
+      "kill_to_replacement_outcome_ms": 815,
+      "unexpected_findings": []
+    },
+    {
+      "mode": "safe",
+      "round": 4,
+      "accepted": 1,
+      "checkpoint": {
+        "effect_ids": [
+          1
+        ],
+        "delivery_attempts": [
+          "original:1"
+        ],
+        "queue": {
+          "ready": 0,
+          "pending": 1
+        }
+      },
+      "final": {
+        "effect_ids": [
+          1
+        ],
+        "delivery_attempts": [
+          "original:1",
+          "replacement:1"
+        ],
+        "queue": {
+          "ready": 0,
+          "pending": 0
+        }
+      },
+      "accepted_without_effect": 0,
+      "kill_to_replacement_outcome_ms": 203,
+      "unexpected_findings": []
+    },
+    {
+      "mode": "safe",
+      "round": 5,
+      "accepted": 1,
+      "checkpoint": {
+        "effect_ids": [
+          1
+        ],
+        "delivery_attempts": [
+          "original:1"
+        ],
+        "queue": {
+          "ready": 0,
+          "pending": 1
+        }
+      },
+      "final": {
+        "effect_ids": [
+          1
+        ],
+        "delivery_attempts": [
+          "original:1",
+          "replacement:1"
+        ],
+        "queue": {
+          "ready": 0,
+          "pending": 0
+        }
+      },
+      "accepted_without_effect": 0,
+      "kill_to_replacement_outcome_ms": 202,
+      "unexpected_findings": []
+    },
+    {
+      "mode": "ack-first",
+      "round": 5,
+      "accepted": 1,
+      "checkpoint": {
+        "effect_ids": [],
+        "delivery_attempts": [],
+        "queue": {
+          "ready": 0,
+          "pending": 0
+        }
+      },
+      "final": {
+        "effect_ids": [],
+        "delivery_attempts": [],
+        "queue": {
+          "ready": 0,
+          "pending": 0
+        }
+      },
+      "accepted_without_effect": 1,
+      "kill_to_replacement_outcome_ms": 814,
+      "unexpected_findings": []
+    },
+    {
+      "mode": "ack-first",
+      "round": 6,
+      "accepted": 1,
+      "checkpoint": {
+        "effect_ids": [],
+        "delivery_attempts": [],
+        "queue": {
+          "ready": 0,
+          "pending": 0
+        }
+      },
+      "final": {
+        "effect_ids": [],
+        "delivery_attempts": [],
+        "queue": {
+          "ready": 0,
+          "pending": 0
+        }
+      },
+      "accepted_without_effect": 1,
+      "kill_to_replacement_outcome_ms": 816,
+      "unexpected_findings": []
+    },
+    {
+      "mode": "safe",
+      "round": 6,
+      "accepted": 1,
+      "checkpoint": {
+        "effect_ids": [
+          1
+        ],
+        "delivery_attempts": [
+          "original:1"
+        ],
+        "queue": {
+          "ready": 0,
+          "pending": 1
+        }
+      },
+      "final": {
+        "effect_ids": [
+          1
+        ],
+        "delivery_attempts": [
+          "original:1",
+          "replacement:1"
+        ],
+        "queue": {
+          "ready": 0,
+          "pending": 0
+        }
+      },
+      "accepted_without_effect": 0,
+      "kill_to_replacement_outcome_ms": 204,
+      "unexpected_findings": []
+    },
+    {
+      "mode": "safe",
+      "round": 7,
+      "accepted": 1,
+      "checkpoint": {
+        "effect_ids": [
+          1
+        ],
+        "delivery_attempts": [
+          "original:1"
+        ],
+        "queue": {
+          "ready": 0,
+          "pending": 1
+        }
+      },
+      "final": {
+        "effect_ids": [
+          1
+        ],
+        "delivery_attempts": [
+          "original:1",
+          "replacement:1"
+        ],
+        "queue": {
+          "ready": 0,
+          "pending": 0
+        }
+      },
+      "accepted_without_effect": 0,
+      "kill_to_replacement_outcome_ms": 202,
+      "unexpected_findings": []
+    },
+    {
+      "mode": "ack-first",
+      "round": 7,
+      "accepted": 1,
+      "checkpoint": {
+        "effect_ids": [],
+        "delivery_attempts": [],
+        "queue": {
+          "ready": 0,
+          "pending": 0
+        }
+      },
+      "final": {
+        "effect_ids": [],
+        "delivery_attempts": [],
+        "queue": {
+          "ready": 0,
+          "pending": 0
+        }
+      },
+      "accepted_without_effect": 1,
+      "kill_to_replacement_outcome_ms": 814,
+      "unexpected_findings": []
+    },
+    {
+      "mode": "ack-first",
+      "round": 8,
+      "accepted": 1,
+      "checkpoint": {
+        "effect_ids": [],
+        "delivery_attempts": [],
+        "queue": {
+          "ready": 0,
+          "pending": 0
+        }
+      },
+      "final": {
+        "effect_ids": [],
+        "delivery_attempts": [],
+        "queue": {
+          "ready": 0,
+          "pending": 0
+        }
+      },
+      "accepted_without_effect": 1,
+      "kill_to_replacement_outcome_ms": 814,
+      "unexpected_findings": []
+    },
+    {
+      "mode": "safe",
+      "round": 8,
+      "accepted": 1,
+      "checkpoint": {
+        "effect_ids": [
+          1
+        ],
+        "delivery_attempts": [
+          "original:1"
+        ],
+        "queue": {
+          "ready": 0,
+          "pending": 1
+        }
+      },
+      "final": {
+        "effect_ids": [
+          1
+        ],
+        "delivery_attempts": [
+          "original:1",
+          "replacement:1"
+        ],
+        "queue": {
+          "ready": 0,
+          "pending": 0
+        }
+      },
+      "accepted_without_effect": 0,
+      "kill_to_replacement_outcome_ms": 201,
+      "unexpected_findings": []
+    },
+    {
+      "mode": "safe",
+      "round": 9,
+      "accepted": 1,
+      "checkpoint": {
+        "effect_ids": [
+          1
+        ],
+        "delivery_attempts": [
+          "original:1"
+        ],
+        "queue": {
+          "ready": 0,
+          "pending": 1
+        }
+      },
+      "final": {
+        "effect_ids": [
+          1
+        ],
+        "delivery_attempts": [
+          "original:1",
+          "replacement:1"
+        ],
+        "queue": {
+          "ready": 0,
+          "pending": 0
+        }
+      },
+      "accepted_without_effect": 0,
+      "kill_to_replacement_outcome_ms": 199,
+      "unexpected_findings": []
+    },
+    {
+      "mode": "ack-first",
+      "round": 9,
+      "accepted": 1,
+      "checkpoint": {
+        "effect_ids": [],
+        "delivery_attempts": [],
+        "queue": {
+          "ready": 0,
+          "pending": 0
+        }
+      },
+      "final": {
+        "effect_ids": [],
+        "delivery_attempts": [],
+        "queue": {
+          "ready": 0,
+          "pending": 0
+        }
+      },
+      "accepted_without_effect": 1,
+      "kill_to_replacement_outcome_ms": 814,
+      "unexpected_findings": []
+    },
+    {
+      "mode": "ack-first",
+      "round": 10,
+      "accepted": 1,
+      "checkpoint": {
+        "effect_ids": [],
+        "delivery_attempts": [],
+        "queue": {
+          "ready": 0,
+          "pending": 0
+        }
+      },
+      "final": {
+        "effect_ids": [],
+        "delivery_attempts": [],
+        "queue": {
+          "ready": 0,
+          "pending": 0
+        }
+      },
+      "accepted_without_effect": 1,
+      "kill_to_replacement_outcome_ms": 816,
+      "unexpected_findings": []
+    },
+    {
+      "mode": "safe",
+      "round": 10,
+      "accepted": 1,
+      "checkpoint": {
+        "effect_ids": [
+          1
+        ],
+        "delivery_attempts": [
+          "original:1"
+        ],
+        "queue": {
+          "ready": 0,
+          "pending": 1
+        }
+      },
+      "final": {
+        "effect_ids": [
+          1
+        ],
+        "delivery_attempts": [
+          "original:1",
+          "replacement:1"
+        ],
+        "queue": {
+          "ready": 0,
+          "pending": 0
+        }
+      },
+      "accepted_without_effect": 0,
+      "kill_to_replacement_outcome_ms": 202,
+      "unexpected_findings": []
+    },
+    {
+      "mode": "safe",
+      "round": 11,
+      "accepted": 1,
+      "checkpoint": {
+        "effect_ids": [
+          1
+        ],
+        "delivery_attempts": [
+          "original:1"
+        ],
+        "queue": {
+          "ready": 0,
+          "pending": 1
+        }
+      },
+      "final": {
+        "effect_ids": [
+          1
+        ],
+        "delivery_attempts": [
+          "original:1",
+          "replacement:1"
+        ],
+        "queue": {
+          "ready": 0,
+          "pending": 0
+        }
+      },
+      "accepted_without_effect": 0,
+      "kill_to_replacement_outcome_ms": 201,
+      "unexpected_findings": []
+    },
+    {
+      "mode": "ack-first",
+      "round": 11,
+      "accepted": 1,
+      "checkpoint": {
+        "effect_ids": [],
+        "delivery_attempts": [],
+        "queue": {
+          "ready": 0,
+          "pending": 0
+        }
+      },
+      "final": {
+        "effect_ids": [],
+        "delivery_attempts": [],
+        "queue": {
+          "ready": 0,
+          "pending": 0
+        }
+      },
+      "accepted_without_effect": 1,
+      "kill_to_replacement_outcome_ms": 815,
+      "unexpected_findings": []
+    },
+    {
+      "mode": "ack-first",
+      "round": 12,
+      "accepted": 1,
+      "checkpoint": {
+        "effect_ids": [],
+        "delivery_attempts": [],
+        "queue": {
+          "ready": 0,
+          "pending": 0
+        }
+      },
+      "final": {
+        "effect_ids": [],
+        "delivery_attempts": [],
+        "queue": {
+          "ready": 0,
+          "pending": 0
+        }
+      },
+      "accepted_without_effect": 1,
+      "kill_to_replacement_outcome_ms": 815,
+      "unexpected_findings": []
+    },
+    {
+      "mode": "safe",
+      "round": 12,
+      "accepted": 1,
+      "checkpoint": {
+        "effect_ids": [
+          1
+        ],
+        "delivery_attempts": [
+          "original:1"
+        ],
+        "queue": {
+          "ready": 0,
+          "pending": 1
+        }
+      },
+      "final": {
+        "effect_ids": [
+          1
+        ],
+        "delivery_attempts": [
+          "original:1",
+          "replacement:1"
+        ],
+        "queue": {
+          "ready": 0,
+          "pending": 0
+        }
+      },
+      "accepted_without_effect": 0,
+      "kill_to_replacement_outcome_ms": 202,
+      "unexpected_findings": []
+    }
+  ]
+}

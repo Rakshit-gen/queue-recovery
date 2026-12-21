@@ -1,0 +1,20 @@
+{
+  "name": "deadline-pressure",
+  "workers": 8,
+  "worker_processes": 2,
+  "lease_ms": 450,
+  "request_timeout_ms": 120,
+  "max_attempts": 12,
+  "healthy_receiver_ms": 18,
+  "fail_after_effect_every_n_jobs": 41,
+  "measure_recovery_from_ms": 2800,
+  "deadline_ms": 11500,
+  "tenants": [{"name": "busy"}, {"name": "quiet"}],
+  "load": [
+    {"from_ms": 0, "to_ms": 900, "jobs_per_second": {"busy": 100, "quiet": 20}},
+    {"from_ms": 900, "to_ms": 2800, "jobs_per_second": {"busy": 180, "quiet": 20}},
+    {"from_ms": 2800, "to_ms": 4800, "jobs_per_second": {"busy": 100, "quiet": 20}}
+  ],
+  "receiver_faults": [{"from_ms": 900, "to_ms": 2800, "tenant": "busy", "delay_ms": 350, "status": 204}],
+  "limits": {"max_backlog_drain_ms": 4500, "max_fresh_queue_p95_ms": {"quiet": 750}, "max_dead_letters": 0}
+}

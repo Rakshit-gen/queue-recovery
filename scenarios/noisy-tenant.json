@@ -1,0 +1,20 @@
+{
+  "name": "noisy-tenant",
+  "workers": 8,
+  "worker_processes": 2,
+  "lease_ms": 600,
+  "request_timeout_ms": 260,
+  "max_attempts": 20,
+  "healthy_receiver_ms": 20,
+  "fail_after_effect_every_n_jobs": 43,
+  "measure_recovery_from_ms": 3000,
+  "deadline_ms": 14000,
+  "tenants": [{"name": "busy"}, {"name": "quiet"}, {"name": "steady"}],
+  "load": [
+    {"from_ms": 0, "to_ms": 1000, "jobs_per_second": {"busy": 70, "quiet": 15, "steady": 35}},
+    {"from_ms": 1000, "to_ms": 3000, "jobs_per_second": {"busy": 380, "quiet": 15, "steady": 35}},
+    {"from_ms": 3000, "to_ms": 5000, "jobs_per_second": {"busy": 70, "quiet": 15, "steady": 35}}
+  ],
+  "receiver_faults": [{"from_ms": 1000, "to_ms": 3000, "tenant": "busy", "delay_ms": 65, "status": 429}],
+  "limits": {"max_backlog_drain_ms": 4500, "max_fresh_queue_p95_ms": {"quiet": 800, "steady": 800}, "max_dead_letters": 0}
+}

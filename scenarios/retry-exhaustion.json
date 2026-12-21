@@ -1,0 +1,19 @@
+{
+  "name": "retry-exhaustion",
+  "workers": 6,
+  "worker_processes": 2,
+  "lease_ms": 450,
+  "request_timeout_ms": 220,
+  "max_attempts": 3,
+  "healthy_receiver_ms": 15,
+  "fail_after_effect_every_n_jobs": 0,
+  "measure_recovery_from_ms": 2300,
+  "deadline_ms": 7000,
+  "tenants": [{"name": "busy"}, {"name": "quiet"}],
+  "load": [
+    {"from_ms": 0, "to_ms": 1200, "jobs_per_second": {"busy": 35, "quiet": 15}},
+    {"from_ms": 1200, "to_ms": 3300, "jobs_per_second": {"quiet": 20}}
+  ],
+  "receiver_faults": [{"from_ms": 0, "to_ms": 2300, "tenant": "busy", "delay_ms": 25, "status": 503}],
+  "limits": {"max_backlog_drain_ms": 500, "max_fresh_queue_p95_ms": {"quiet": 100}, "max_dead_letters": 42}
+}

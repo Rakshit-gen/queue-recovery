@@ -1,0 +1,2880 @@
+{
+  "plan": {
+    "engines": [
+      "redis-streams",
+      "redis-streams-fenced",
+      "jetstream"
+    ],
+    "rounds": 7,
+    "jobs_per_load": 900,
+    "workers": 8,
+    "offered_rates": [
+      300,
+      1500
+    ]
+  },
+  "schema_version": 1,
+  "go_version": "go1.25.4",
+  "platform": "darwin/arm64",
+  "redis_version": "Redis server v=8.2.3 sha=00000000:1 malloc=libc bits=64 build=9913f0595ec3ce5b",
+  "nats_version": "nats-server: v2.12.4",
+  "lease_ms": 200,
+  "trials": [
+    {
+      "engine": "redis-streams",
+      "probe": "worker-kill-after-effect",
+      "round": 1,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 1,
+      "effect_replays": 1,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "kill_to_redelivery_us": 193533,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "stale-ack-after-handoff",
+      "round": 1,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 0,
+      "effect_replays": 0,
+      "accepted_without_effect": 1,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "stale_ack_allowed": true,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "stale-ack-reused-owner",
+      "round": 1,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 0,
+      "effect_replays": 0,
+      "accepted_without_effect": 1,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "stale_ack_allowed": true,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "steady-load",
+      "round": 1,
+      "workers": 8,
+      "offered_per_second": 300,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 2421,
+      "publish_p95_us": 165,
+      "schedule_slip_p95_us": 280,
+      "elapsed_us": 2998679,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "dependency-blackout",
+      "round": 1,
+      "workers": 8,
+      "offered_per_second": 300,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "post_blackout_backlog_drain_us": 197228,
+      "blackout_attempts": 89,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 202126,
+      "publish_p95_us": 180,
+      "schedule_slip_p95_us": 277,
+      "elapsed_us": 2997242,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "steady-load",
+      "round": 1,
+      "workers": 8,
+      "offered_per_second": 1500,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 2190,
+      "publish_p95_us": 192,
+      "schedule_slip_p95_us": 108,
+      "elapsed_us": 600951,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "dependency-blackout",
+      "round": 1,
+      "workers": 8,
+      "offered_per_second": 1500,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "post_blackout_backlog_drain_us": 200750,
+      "blackout_attempts": 298,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 206541,
+      "publish_p95_us": 176,
+      "schedule_slip_p95_us": 159,
+      "elapsed_us": 601823,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "worker-kill-after-effect",
+      "round": 1,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 1,
+      "effect_replays": 1,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "kill_to_redelivery_us": 195178,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "stale-ack-after-handoff",
+      "round": 1,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 1,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "stale_ack_allowed": false,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "stale-ack-reused-owner",
+      "round": 1,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 1,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "stale_ack_allowed": false,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "steady-load",
+      "round": 1,
+      "workers": 8,
+      "offered_per_second": 300,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 2740,
+      "publish_p95_us": 313,
+      "schedule_slip_p95_us": 279,
+      "elapsed_us": 2998443,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "dependency-blackout",
+      "round": 1,
+      "workers": 8,
+      "offered_per_second": 300,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "post_blackout_backlog_drain_us": 199171,
+      "blackout_attempts": 90,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 201622,
+      "publish_p95_us": 319,
+      "schedule_slip_p95_us": 269,
+      "elapsed_us": 2998861,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "steady-load",
+      "round": 1,
+      "workers": 8,
+      "offered_per_second": 1500,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 4423,
+      "publish_p95_us": 191,
+      "schedule_slip_p95_us": 2155,
+      "elapsed_us": 600016,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "dependency-blackout",
+      "round": 1,
+      "workers": 8,
+      "offered_per_second": 1500,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "post_blackout_backlog_drain_us": 200520,
+      "blackout_attempts": 300,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 206174,
+      "publish_p95_us": 158,
+      "schedule_slip_p95_us": 91,
+      "elapsed_us": 599570,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "worker-kill-after-effect",
+      "round": 1,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 1,
+      "effect_replays": 1,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "kill_to_redelivery_us": 201557,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "stale-ack-after-handoff",
+      "round": 1,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 0,
+      "effect_replays": 0,
+      "accepted_without_effect": 1,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "stale_ack_allowed": true,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "stale-ack-reused-owner",
+      "round": 1,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 0,
+      "effect_replays": 0,
+      "accepted_without_effect": 1,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "stale_ack_allowed": true,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "steady-load",
+      "round": 1,
+      "workers": 8,
+      "offered_per_second": 300,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 1188,
+      "publish_p95_us": 365,
+      "schedule_slip_p95_us": 704,
+      "elapsed_us": 2997674,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "dependency-blackout",
+      "round": 1,
+      "workers": 8,
+      "offered_per_second": 300,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "post_blackout_backlog_drain_us": 197628,
+      "blackout_attempts": 90,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 200901,
+      "publish_p95_us": 227,
+      "schedule_slip_p95_us": 744,
+      "elapsed_us": 2997460,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "steady-load",
+      "round": 1,
+      "workers": 8,
+      "offered_per_second": 1500,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 441,
+      "publish_p95_us": 151,
+      "schedule_slip_p95_us": 125,
+      "elapsed_us": 599662,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "dependency-blackout",
+      "round": 1,
+      "workers": 8,
+      "offered_per_second": 1500,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "post_blackout_backlog_drain_us": 199689,
+      "blackout_attempts": 300,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 200445,
+      "publish_p95_us": 178,
+      "schedule_slip_p95_us": 129,
+      "elapsed_us": 599623,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "worker-kill-after-effect",
+      "round": 2,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 1,
+      "effect_replays": 1,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "kill_to_redelivery_us": 194977,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "stale-ack-after-handoff",
+      "round": 2,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 1,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "stale_ack_allowed": false,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "stale-ack-reused-owner",
+      "round": 2,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 1,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "stale_ack_allowed": false,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "steady-load",
+      "round": 2,
+      "workers": 8,
+      "offered_per_second": 300,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 3097,
+      "publish_p95_us": 331,
+      "schedule_slip_p95_us": 523,
+      "elapsed_us": 2997946,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "dependency-blackout",
+      "round": 2,
+      "workers": 8,
+      "offered_per_second": 300,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "post_blackout_backlog_drain_us": 201987,
+      "blackout_attempts": 90,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 202387,
+      "publish_p95_us": 345,
+      "schedule_slip_p95_us": 497,
+      "elapsed_us": 2997037,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "steady-load",
+      "round": 2,
+      "workers": 8,
+      "offered_per_second": 1500,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 14381,
+      "publish_p95_us": 221,
+      "schedule_slip_p95_us": 12513,
+      "elapsed_us": 600733,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "dependency-blackout",
+      "round": 2,
+      "workers": 8,
+      "offered_per_second": 1500,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "post_blackout_backlog_drain_us": 197022,
+      "blackout_attempts": 297,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 208123,
+      "publish_p95_us": 163,
+      "schedule_slip_p95_us": 166,
+      "elapsed_us": 599481,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "worker-kill-after-effect",
+      "round": 2,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 1,
+      "effect_replays": 1,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "kill_to_redelivery_us": 197186,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "stale-ack-after-handoff",
+      "round": 2,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 0,
+      "effect_replays": 0,
+      "accepted_without_effect": 1,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "stale_ack_allowed": true,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "stale-ack-reused-owner",
+      "round": 2,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 0,
+      "effect_replays": 0,
+      "accepted_without_effect": 1,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "stale_ack_allowed": true,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "steady-load",
+      "round": 2,
+      "workers": 8,
+      "offered_per_second": 300,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 7802,
+      "publish_p95_us": 362,
+      "schedule_slip_p95_us": 4736,
+      "elapsed_us": 2997696,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "dependency-blackout",
+      "round": 2,
+      "workers": 8,
+      "offered_per_second": 300,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "post_blackout_backlog_drain_us": 197667,
+      "blackout_attempts": 90,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 200938,
+      "publish_p95_us": 219,
+      "schedule_slip_p95_us": 731,
+      "elapsed_us": 2997609,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "steady-load",
+      "round": 2,
+      "workers": 8,
+      "offered_per_second": 1500,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 358,
+      "publish_p95_us": 108,
+      "schedule_slip_p95_us": 134,
+      "elapsed_us": 599637,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "dependency-blackout",
+      "round": 2,
+      "workers": 8,
+      "offered_per_second": 1500,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "post_blackout_backlog_drain_us": 199759,
+      "blackout_attempts": 300,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 200431,
+      "publish_p95_us": 177,
+      "schedule_slip_p95_us": 132,
+      "elapsed_us": 599652,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "worker-kill-after-effect",
+      "round": 2,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 1,
+      "effect_replays": 1,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "kill_to_redelivery_us": 193464,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "stale-ack-after-handoff",
+      "round": 2,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 0,
+      "effect_replays": 0,
+      "accepted_without_effect": 1,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "stale_ack_allowed": true,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "stale-ack-reused-owner",
+      "round": 2,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 0,
+      "effect_replays": 0,
+      "accepted_without_effect": 1,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "stale_ack_allowed": true,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "steady-load",
+      "round": 2,
+      "workers": 8,
+      "offered_per_second": 300,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 6067,
+      "publish_p95_us": 165,
+      "schedule_slip_p95_us": 3176,
+      "elapsed_us": 2997420,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "dependency-blackout",
+      "round": 2,
+      "workers": 8,
+      "offered_per_second": 300,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "post_blackout_backlog_drain_us": 199273,
+      "blackout_attempts": 90,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 202864,
+      "publish_p95_us": 229,
+      "schedule_slip_p95_us": 492,
+      "elapsed_us": 2997380,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "steady-load",
+      "round": 2,
+      "workers": 8,
+      "offered_per_second": 1500,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 2094,
+      "publish_p95_us": 88,
+      "schedule_slip_p95_us": 172,
+      "elapsed_us": 600236,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "dependency-blackout",
+      "round": 2,
+      "workers": 8,
+      "offered_per_second": 1500,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "post_blackout_backlog_drain_us": 199457,
+      "blackout_attempts": 298,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 207079,
+      "publish_p95_us": 175,
+      "schedule_slip_p95_us": 165,
+      "elapsed_us": 600166,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "worker-kill-after-effect",
+      "round": 3,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 1,
+      "effect_replays": 1,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "kill_to_redelivery_us": 197298,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "stale-ack-after-handoff",
+      "round": 3,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 0,
+      "effect_replays": 0,
+      "accepted_without_effect": 1,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "stale_ack_allowed": true,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "stale-ack-reused-owner",
+      "round": 3,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 0,
+      "effect_replays": 0,
+      "accepted_without_effect": 1,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "stale_ack_allowed": true,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "steady-load",
+      "round": 3,
+      "workers": 8,
+      "offered_per_second": 300,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 4052,
+      "publish_p95_us": 364,
+      "schedule_slip_p95_us": 2087,
+      "elapsed_us": 2997839,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "dependency-blackout",
+      "round": 3,
+      "workers": 8,
+      "offered_per_second": 300,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "post_blackout_backlog_drain_us": 197745,
+      "blackout_attempts": 96,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 201012,
+      "publish_p95_us": 370,
+      "schedule_slip_p95_us": 745,
+      "elapsed_us": 2997736,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "steady-load",
+      "round": 3,
+      "workers": 8,
+      "offered_per_second": 1500,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 1854,
+      "publish_p95_us": 135,
+      "schedule_slip_p95_us": 1387,
+      "elapsed_us": 599581,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "dependency-blackout",
+      "round": 3,
+      "workers": 8,
+      "offered_per_second": 1500,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "post_blackout_backlog_drain_us": 199562,
+      "blackout_attempts": 300,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 200349,
+      "publish_p95_us": 115,
+      "schedule_slip_p95_us": 131,
+      "elapsed_us": 599617,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "worker-kill-after-effect",
+      "round": 3,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 1,
+      "effect_replays": 1,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "kill_to_redelivery_us": 195933,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "stale-ack-after-handoff",
+      "round": 3,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 0,
+      "effect_replays": 0,
+      "accepted_without_effect": 1,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "stale_ack_allowed": true,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "stale-ack-reused-owner",
+      "round": 3,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 0,
+      "effect_replays": 0,
+      "accepted_without_effect": 1,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "stale_ack_allowed": true,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "steady-load",
+      "round": 3,
+      "workers": 8,
+      "offered_per_second": 300,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 2696,
+      "publish_p95_us": 164,
+      "schedule_slip_p95_us": 498,
+      "elapsed_us": 2998712,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "dependency-blackout",
+      "round": 3,
+      "workers": 8,
+      "offered_per_second": 300,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "post_blackout_backlog_drain_us": 198865,
+      "blackout_attempts": 90,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 202890,
+      "publish_p95_us": 270,
+      "schedule_slip_p95_us": 487,
+      "elapsed_us": 2999534,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "steady-load",
+      "round": 3,
+      "workers": 8,
+      "offered_per_second": 1500,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 2319,
+      "publish_p95_us": 141,
+      "schedule_slip_p95_us": 175,
+      "elapsed_us": 600503,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "dependency-blackout",
+      "round": 3,
+      "workers": 8,
+      "offered_per_second": 1500,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "post_blackout_backlog_drain_us": 200208,
+      "blackout_attempts": 296,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 208277,
+      "publish_p95_us": 152,
+      "schedule_slip_p95_us": 169,
+      "elapsed_us": 601785,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "worker-kill-after-effect",
+      "round": 3,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 1,
+      "effect_replays": 1,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "kill_to_redelivery_us": 194484,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "stale-ack-after-handoff",
+      "round": 3,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 1,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "stale_ack_allowed": false,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "stale-ack-reused-owner",
+      "round": 3,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 1,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "stale_ack_allowed": false,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "steady-load",
+      "round": 3,
+      "workers": 8,
+      "offered_per_second": 300,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 3056,
+      "publish_p95_us": 348,
+      "schedule_slip_p95_us": 503,
+      "elapsed_us": 2997785,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "dependency-blackout",
+      "round": 3,
+      "workers": 8,
+      "offered_per_second": 300,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "post_blackout_backlog_drain_us": 198750,
+      "blackout_attempts": 89,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 201987,
+      "publish_p95_us": 366,
+      "schedule_slip_p95_us": 921,
+      "elapsed_us": 2997261,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "steady-load",
+      "round": 3,
+      "workers": 8,
+      "offered_per_second": 1500,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 2166,
+      "publish_p95_us": 205,
+      "schedule_slip_p95_us": 169,
+      "elapsed_us": 601312,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "dependency-blackout",
+      "round": 3,
+      "workers": 8,
+      "offered_per_second": 1500,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "post_blackout_backlog_drain_us": 199769,
+      "blackout_attempts": 302,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 208511,
+      "publish_p95_us": 210,
+      "schedule_slip_p95_us": 168,
+      "elapsed_us": 600253,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "worker-kill-after-effect",
+      "round": 4,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 1,
+      "effect_replays": 1,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "kill_to_redelivery_us": 195488,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "stale-ack-after-handoff",
+      "round": 4,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 0,
+      "effect_replays": 0,
+      "accepted_without_effect": 1,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "stale_ack_allowed": true,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "stale-ack-reused-owner",
+      "round": 4,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 0,
+      "effect_replays": 0,
+      "accepted_without_effect": 1,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "stale_ack_allowed": true,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "steady-load",
+      "round": 4,
+      "workers": 8,
+      "offered_per_second": 300,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 2705,
+      "publish_p95_us": 174,
+      "schedule_slip_p95_us": 500,
+      "elapsed_us": 2999494,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "dependency-blackout",
+      "round": 4,
+      "workers": 8,
+      "offered_per_second": 300,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "post_blackout_backlog_drain_us": 197575,
+      "blackout_attempts": 90,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 202489,
+      "publish_p95_us": 237,
+      "schedule_slip_p95_us": 496,
+      "elapsed_us": 2999188,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "steady-load",
+      "round": 4,
+      "workers": 8,
+      "offered_per_second": 1500,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 2061,
+      "publish_p95_us": 83,
+      "schedule_slip_p95_us": 175,
+      "elapsed_us": 601763,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "dependency-blackout",
+      "round": 4,
+      "workers": 8,
+      "offered_per_second": 1500,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "post_blackout_backlog_drain_us": 199530,
+      "blackout_attempts": 299,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 207398,
+      "publish_p95_us": 201,
+      "schedule_slip_p95_us": 164,
+      "elapsed_us": 601782,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "worker-kill-after-effect",
+      "round": 4,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 1,
+      "effect_replays": 1,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "kill_to_redelivery_us": 195280,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "stale-ack-after-handoff",
+      "round": 4,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 1,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "stale_ack_allowed": false,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "stale-ack-reused-owner",
+      "round": 4,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 1,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "stale_ack_allowed": false,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "steady-load",
+      "round": 4,
+      "workers": 8,
+      "offered_per_second": 300,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 2877,
+      "publish_p95_us": 328,
+      "schedule_slip_p95_us": 502,
+      "elapsed_us": 2999118,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "dependency-blackout",
+      "round": 4,
+      "workers": 8,
+      "offered_per_second": 300,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "post_blackout_backlog_drain_us": 200438,
+      "blackout_attempts": 90,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 202543,
+      "publish_p95_us": 349,
+      "schedule_slip_p95_us": 488,
+      "elapsed_us": 2998236,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "steady-load",
+      "round": 4,
+      "workers": 8,
+      "offered_per_second": 1500,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 2238,
+      "publish_p95_us": 279,
+      "schedule_slip_p95_us": 167,
+      "elapsed_us": 599933,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "dependency-blackout",
+      "round": 4,
+      "workers": 8,
+      "offered_per_second": 1500,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "post_blackout_backlog_drain_us": 199328,
+      "blackout_attempts": 298,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 207552,
+      "publish_p95_us": 232,
+      "schedule_slip_p95_us": 166,
+      "elapsed_us": 601083,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "worker-kill-after-effect",
+      "round": 4,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 1,
+      "effect_replays": 1,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "kill_to_redelivery_us": 199749,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "stale-ack-after-handoff",
+      "round": 4,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 0,
+      "effect_replays": 0,
+      "accepted_without_effect": 1,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "stale_ack_allowed": true,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "stale-ack-reused-owner",
+      "round": 4,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 0,
+      "effect_replays": 0,
+      "accepted_without_effect": 1,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "stale_ack_allowed": true,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "steady-load",
+      "round": 4,
+      "workers": 8,
+      "offered_per_second": 300,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 25546,
+      "publish_p95_us": 417,
+      "schedule_slip_p95_us": 24411,
+      "elapsed_us": 2997651,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "dependency-blackout",
+      "round": 4,
+      "workers": 8,
+      "offered_per_second": 300,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "post_blackout_backlog_drain_us": 197500,
+      "blackout_attempts": 90,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 200889,
+      "publish_p95_us": 215,
+      "schedule_slip_p95_us": 743,
+      "elapsed_us": 2997721,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "steady-load",
+      "round": 4,
+      "workers": 8,
+      "offered_per_second": 1500,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 443,
+      "publish_p95_us": 155,
+      "schedule_slip_p95_us": 129,
+      "elapsed_us": 599619,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "dependency-blackout",
+      "round": 4,
+      "workers": 8,
+      "offered_per_second": 1500,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "post_blackout_backlog_drain_us": 199584,
+      "blackout_attempts": 300,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 200347,
+      "publish_p95_us": 117,
+      "schedule_slip_p95_us": 133,
+      "elapsed_us": 599648,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "worker-kill-after-effect",
+      "round": 5,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 1,
+      "effect_replays": 1,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "kill_to_redelivery_us": 194827,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "stale-ack-after-handoff",
+      "round": 5,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 1,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "stale_ack_allowed": false,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "stale-ack-reused-owner",
+      "round": 5,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 1,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "stale_ack_allowed": false,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "steady-load",
+      "round": 5,
+      "workers": 8,
+      "offered_per_second": 300,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 2866,
+      "publish_p95_us": 327,
+      "schedule_slip_p95_us": 503,
+      "elapsed_us": 2999100,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "dependency-blackout",
+      "round": 5,
+      "workers": 8,
+      "offered_per_second": 300,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "post_blackout_backlog_drain_us": 201301,
+      "blackout_attempts": 90,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 202547,
+      "publish_p95_us": 359,
+      "schedule_slip_p95_us": 493,
+      "elapsed_us": 2999216,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "steady-load",
+      "round": 5,
+      "workers": 8,
+      "offered_per_second": 1500,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 2171,
+      "publish_p95_us": 276,
+      "schedule_slip_p95_us": 166,
+      "elapsed_us": 599885,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "dependency-blackout",
+      "round": 5,
+      "workers": 8,
+      "offered_per_second": 1500,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "post_blackout_backlog_drain_us": 199971,
+      "blackout_attempts": 301,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 212676,
+      "publish_p95_us": 214,
+      "schedule_slip_p95_us": 171,
+      "elapsed_us": 600184,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "worker-kill-after-effect",
+      "round": 5,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 1,
+      "effect_replays": 1,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "kill_to_redelivery_us": 198740,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "stale-ack-after-handoff",
+      "round": 5,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 0,
+      "effect_replays": 0,
+      "accepted_without_effect": 1,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "stale_ack_allowed": true,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "stale-ack-reused-owner",
+      "round": 5,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 0,
+      "effect_replays": 0,
+      "accepted_without_effect": 1,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "stale_ack_allowed": true,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "steady-load",
+      "round": 5,
+      "workers": 8,
+      "offered_per_second": 300,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 1133,
+      "publish_p95_us": 210,
+      "schedule_slip_p95_us": 747,
+      "elapsed_us": 2997602,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "dependency-blackout",
+      "round": 5,
+      "workers": 8,
+      "offered_per_second": 300,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "post_blackout_backlog_drain_us": 197570,
+      "blackout_attempts": 90,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 200954,
+      "publish_p95_us": 311,
+      "schedule_slip_p95_us": 15077,
+      "elapsed_us": 2997832,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "steady-load",
+      "round": 5,
+      "workers": 8,
+      "offered_per_second": 1500,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 1327,
+      "publish_p95_us": 220,
+      "schedule_slip_p95_us": 390,
+      "elapsed_us": 599611,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "dependency-blackout",
+      "round": 5,
+      "workers": 8,
+      "offered_per_second": 1500,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "post_blackout_backlog_drain_us": 199664,
+      "blackout_attempts": 300,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 200316,
+      "publish_p95_us": 105,
+      "schedule_slip_p95_us": 130,
+      "elapsed_us": 599612,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "worker-kill-after-effect",
+      "round": 5,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 1,
+      "effect_replays": 1,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "kill_to_redelivery_us": 195500,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "stale-ack-after-handoff",
+      "round": 5,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 0,
+      "effect_replays": 0,
+      "accepted_without_effect": 1,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "stale_ack_allowed": true,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "stale-ack-reused-owner",
+      "round": 5,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 0,
+      "effect_replays": 0,
+      "accepted_without_effect": 1,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "stale_ack_allowed": true,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "steady-load",
+      "round": 5,
+      "workers": 8,
+      "offered_per_second": 300,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 2672,
+      "publish_p95_us": 154,
+      "schedule_slip_p95_us": 499,
+      "elapsed_us": 2997424,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "dependency-blackout",
+      "round": 5,
+      "workers": 8,
+      "offered_per_second": 300,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "post_blackout_backlog_drain_us": 199613,
+      "blackout_attempts": 90,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 202824,
+      "publish_p95_us": 267,
+      "schedule_slip_p95_us": 25342,
+      "elapsed_us": 2999223,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "steady-load",
+      "round": 5,
+      "workers": 8,
+      "offered_per_second": 1500,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 2112,
+      "publish_p95_us": 87,
+      "schedule_slip_p95_us": 174,
+      "elapsed_us": 601921,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "dependency-blackout",
+      "round": 5,
+      "workers": 8,
+      "offered_per_second": 1500,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "post_blackout_backlog_drain_us": 197830,
+      "blackout_attempts": 300,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 207672,
+      "publish_p95_us": 113,
+      "schedule_slip_p95_us": 166,
+      "elapsed_us": 601220,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "worker-kill-after-effect",
+      "round": 6,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 1,
+      "effect_replays": 1,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "kill_to_redelivery_us": 198941,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "stale-ack-after-handoff",
+      "round": 6,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 0,
+      "effect_replays": 0,
+      "accepted_without_effect": 1,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "stale_ack_allowed": true,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "stale-ack-reused-owner",
+      "round": 6,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 0,
+      "effect_replays": 0,
+      "accepted_without_effect": 1,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "stale_ack_allowed": true,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "steady-load",
+      "round": 6,
+      "workers": 8,
+      "offered_per_second": 300,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 1110,
+      "publish_p95_us": 218,
+      "schedule_slip_p95_us": 743,
+      "elapsed_us": 2997648,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "dependency-blackout",
+      "round": 6,
+      "workers": 8,
+      "offered_per_second": 300,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "post_blackout_backlog_drain_us": 197524,
+      "blackout_attempts": 90,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 200932,
+      "publish_p95_us": 216,
+      "schedule_slip_p95_us": 748,
+      "elapsed_us": 2997546,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "steady-load",
+      "round": 6,
+      "workers": 8,
+      "offered_per_second": 1500,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 442,
+      "publish_p95_us": 152,
+      "schedule_slip_p95_us": 125,
+      "elapsed_us": 599763,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "dependency-blackout",
+      "round": 6,
+      "workers": 8,
+      "offered_per_second": 1500,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "post_blackout_backlog_drain_us": 199571,
+      "blackout_attempts": 300,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 200373,
+      "publish_p95_us": 162,
+      "schedule_slip_p95_us": 132,
+      "elapsed_us": 599583,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "worker-kill-after-effect",
+      "round": 6,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 1,
+      "effect_replays": 1,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "kill_to_redelivery_us": 194611,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "stale-ack-after-handoff",
+      "round": 6,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 0,
+      "effect_replays": 0,
+      "accepted_without_effect": 1,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "stale_ack_allowed": true,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "stale-ack-reused-owner",
+      "round": 6,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 0,
+      "effect_replays": 0,
+      "accepted_without_effect": 1,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "stale_ack_allowed": true,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "steady-load",
+      "round": 6,
+      "workers": 8,
+      "offered_per_second": 300,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 2713,
+      "publish_p95_us": 159,
+      "schedule_slip_p95_us": 492,
+      "elapsed_us": 2999023,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "dependency-blackout",
+      "round": 6,
+      "workers": 8,
+      "offered_per_second": 300,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "post_blackout_backlog_drain_us": 199496,
+      "blackout_attempts": 88,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 202747,
+      "publish_p95_us": 234,
+      "schedule_slip_p95_us": 486,
+      "elapsed_us": 2997204,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "steady-load",
+      "round": 6,
+      "workers": 8,
+      "offered_per_second": 1500,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 2126,
+      "publish_p95_us": 131,
+      "schedule_slip_p95_us": 166,
+      "elapsed_us": 599508,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "dependency-blackout",
+      "round": 6,
+      "workers": 8,
+      "offered_per_second": 1500,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "post_blackout_backlog_drain_us": 199488,
+      "blackout_attempts": 302,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 211698,
+      "publish_p95_us": 191,
+      "schedule_slip_p95_us": 167,
+      "elapsed_us": 601877,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "worker-kill-after-effect",
+      "round": 6,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 1,
+      "effect_replays": 1,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "kill_to_redelivery_us": 195646,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "stale-ack-after-handoff",
+      "round": 6,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 1,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "stale_ack_allowed": false,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "stale-ack-reused-owner",
+      "round": 6,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 1,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "stale_ack_allowed": false,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "steady-load",
+      "round": 6,
+      "workers": 8,
+      "offered_per_second": 300,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 132171,
+      "publish_p95_us": 323,
+      "schedule_slip_p95_us": 130196,
+      "elapsed_us": 2998295,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "dependency-blackout",
+      "round": 6,
+      "workers": 8,
+      "offered_per_second": 300,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "post_blackout_backlog_drain_us": 197282,
+      "blackout_attempts": 89,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 201468,
+      "publish_p95_us": 297,
+      "schedule_slip_p95_us": 274,
+      "elapsed_us": 2997770,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "steady-load",
+      "round": 6,
+      "workers": 8,
+      "offered_per_second": 1500,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 2861,
+      "publish_p95_us": 355,
+      "schedule_slip_p95_us": 961,
+      "elapsed_us": 600556,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "dependency-blackout",
+      "round": 6,
+      "workers": 8,
+      "offered_per_second": 1500,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "post_blackout_backlog_drain_us": 200985,
+      "blackout_attempts": 300,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 206962,
+      "publish_p95_us": 142,
+      "schedule_slip_p95_us": 96,
+      "elapsed_us": 599686,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "worker-kill-after-effect",
+      "round": 7,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 1,
+      "effect_replays": 1,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "kill_to_redelivery_us": 196422,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "stale-ack-after-handoff",
+      "round": 7,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 0,
+      "effect_replays": 0,
+      "accepted_without_effect": 1,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "stale_ack_allowed": true,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "stale-ack-reused-owner",
+      "round": 7,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 0,
+      "effect_replays": 0,
+      "accepted_without_effect": 1,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "stale_ack_allowed": true,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "steady-load",
+      "round": 7,
+      "workers": 8,
+      "offered_per_second": 300,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 2472,
+      "publish_p95_us": 163,
+      "schedule_slip_p95_us": 291,
+      "elapsed_us": 2997433,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "dependency-blackout",
+      "round": 7,
+      "workers": 8,
+      "offered_per_second": 300,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "post_blackout_backlog_drain_us": 199029,
+      "blackout_attempts": 90,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 203517,
+      "publish_p95_us": 193,
+      "schedule_slip_p95_us": 307,
+      "elapsed_us": 2997898,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "steady-load",
+      "round": 7,
+      "workers": 8,
+      "offered_per_second": 1500,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 2123,
+      "publish_p95_us": 135,
+      "schedule_slip_p95_us": 96,
+      "elapsed_us": 600402,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams",
+      "probe": "dependency-blackout",
+      "round": 7,
+      "workers": 8,
+      "offered_per_second": 1500,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "post_blackout_backlog_drain_us": 199416,
+      "blackout_attempts": 301,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 209405,
+      "publish_p95_us": 143,
+      "schedule_slip_p95_us": 96,
+      "elapsed_us": 599933,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "worker-kill-after-effect",
+      "round": 7,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 1,
+      "effect_replays": 1,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "kill_to_redelivery_us": 194231,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "stale-ack-after-handoff",
+      "round": 7,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 1,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "stale_ack_allowed": false,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "stale-ack-reused-owner",
+      "round": 7,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 1,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "stale_ack_allowed": false,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "steady-load",
+      "round": 7,
+      "workers": 8,
+      "offered_per_second": 300,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 2544,
+      "publish_p95_us": 247,
+      "schedule_slip_p95_us": 280,
+      "elapsed_us": 2997907,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "dependency-blackout",
+      "round": 7,
+      "workers": 8,
+      "offered_per_second": 300,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "post_blackout_backlog_drain_us": 202144,
+      "blackout_attempts": 91,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 201729,
+      "publish_p95_us": 288,
+      "schedule_slip_p95_us": 279,
+      "elapsed_us": 2998716,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "steady-load",
+      "round": 7,
+      "workers": 8,
+      "offered_per_second": 1500,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 2206,
+      "publish_p95_us": 296,
+      "schedule_slip_p95_us": 96,
+      "elapsed_us": 599619,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "redis-streams-fenced",
+      "probe": "dependency-blackout",
+      "round": 7,
+      "workers": 8,
+      "offered_per_second": 1500,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "post_blackout_backlog_drain_us": 200284,
+      "blackout_attempts": 301,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 206327,
+      "publish_p95_us": 223,
+      "schedule_slip_p95_us": 98,
+      "elapsed_us": 600748,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "worker-kill-after-effect",
+      "round": 7,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 1,
+      "effect_replays": 1,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "kill_to_redelivery_us": 200718,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "stale-ack-after-handoff",
+      "round": 7,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 0,
+      "effect_replays": 0,
+      "accepted_without_effect": 1,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "stale_ack_allowed": true,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "stale-ack-reused-owner",
+      "round": 7,
+      "accepted": 1,
+      "acknowledged": 1,
+      "effects_applied": 0,
+      "effect_replays": 0,
+      "accepted_without_effect": 1,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "stale_ack_allowed": true,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "steady-load",
+      "round": 7,
+      "workers": 8,
+      "offered_per_second": 300,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 882,
+      "publish_p95_us": 282,
+      "schedule_slip_p95_us": 408,
+      "elapsed_us": 2997351,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "dependency-blackout",
+      "round": 7,
+      "workers": 8,
+      "offered_per_second": 300,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "post_blackout_backlog_drain_us": 197344,
+      "blackout_attempts": 90,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 200624,
+      "publish_p95_us": 315,
+      "schedule_slip_p95_us": 408,
+      "elapsed_us": 2997297,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "steady-load",
+      "round": 7,
+      "workers": 8,
+      "offered_per_second": 1500,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 375,
+      "publish_p95_us": 138,
+      "schedule_slip_p95_us": 91,
+      "elapsed_us": 599610,
+      "unexpected_findings": []
+    },
+    {
+      "engine": "jetstream",
+      "probe": "dependency-blackout",
+      "round": 7,
+      "workers": 8,
+      "offered_per_second": 1500,
+      "accepted": 900,
+      "acknowledged": 900,
+      "effects_applied": 900,
+      "post_blackout_backlog_drain_us": 199639,
+      "blackout_attempts": 300,
+      "effect_replays": 0,
+      "accepted_without_effect": 0,
+      "broker_end_state": {
+        "ready": 0,
+        "pending": 0
+      },
+      "scheduled_to_ack_p95_us": 200337,
+      "publish_p95_us": 127,
+      "schedule_slip_p95_us": 88,
+      "elapsed_us": 599632,
+      "unexpected_findings": []
+    }
+  ]
+}

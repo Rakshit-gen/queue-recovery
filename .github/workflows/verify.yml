@@ -1,0 +1,98 @@
+name: Verify Queue Recovery
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Install Redis
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y redis-server redis-tools
+      - name: Verify formatting and static analysis
+        run: |
+          test -z "$(git ls-files -z '*.go' | xargs -0 gofmt -l)"
+          go vet ./...
+      - name: Run Redis integration tests with the race detector
+        run: ./scripts/run-local.sh test
+      - name: Recover a crashed worker and verify its ledger
+        run: ./scripts/run-local.sh -scenario worker-crash -policy fair -enforce -json crash.json -html crash.html
+      - name: Verify retry exhaustion goes to the dead-letter ledger
+        run: ./scripts/run-local.sh -scenario retry-exhaustion -policy fair -enforce -json exhaustion.json
+      - name: Verify Redis crash recovery with AOF
+        run: go run -race . durability -profile aof-always -jobs-per-wave 12 -json aof-crash.json
+      - name: Verify paired report comparison
+        run: go run . compare -before crash.json -after crash.json -json comparison.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recovery-reports
+          path: |
+            crash.json
+            crash.html
+            exhaustion.json
+            aof-crash.json
+            comparison.json
+  engine-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Install Redis and a pinned NATS server
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y redis-server redis-tools
+          GOBIN="$RUNNER_TEMP/engine-tools" go install github.com/nats-io/nats-server/v2@v2.12.4
+      - name: Exercise Redis Streams and NATS JetStream contracts
+        run: go run -race . engines -nats-server "$RUNNER_TEMP/engine-tools/nats-server" -jobs 150 -rates 300 -json engines.json
+      - name: Verify saved coverage without any broker
+        run: go run . engines -verify engines.json
+      - name: Kill the leader of a three-node JetStream cluster
+        run: go run -race . failover -nats-server "$RUNNER_TEMP/engine-tools/nats-server" -jobs 40 -json failover.json
+      - name: Require fencing from the guarded Redis adapter
+        run: go run . engines -engine redis-streams-fenced -jobs 150 -rates 300 -require-fencing
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: engine-contract-report
+          path: |
+            engines.json
+            failover.json
+  external-worker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Install Redis and PostgreSQL
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y redis-server postgresql
+      - name: Verify an external worker recovers exactly one Postgres effect
+        run: ./scripts/reproduce.sh external -pg-bin "$(pg_config --bindir)" -profile safe -require-safe -json external.json
+      - name: Verify the gate rejects acknowledgment-first
+        shell: bash
+        run: |
+          if ./scripts/reproduce.sh external -pg-bin "$(pg_config --bindir)" -profile ack-first -require-safe >negative.log 2>&1; then
+            cat negative.log
+            exit 1
+          fi
+          grep -F 'accepted job has no PostgreSQL effect' negative.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: external-worker-report
+          path: |
+            external.json
+            negative.log
