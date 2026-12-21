@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#14241f">
+<meta name="theme-color" content="#f4f0e5">
 <meta name="description" content="Replay real queue failures. Inspect the backlog, compare retry policies, and verify which jobs made it through.">
 <title>Queue Recovery — See what survives a failure</title>
 <link rel="stylesheet" href="./landing.css">
@@ -22,40 +22,58 @@
   <main id="main">
     <section class="hero wrap" aria-labelledby="headline">
       <div class="pitch">
-        <h1 id="headline">See what survives<br>a <em>queue failure.</em></h1>
-        <p>Replay real failures, compare recovery policies, and verify which jobs made it through.</p>
-        <div class="hero-actions">
-          <button class="button primary" type="button" id="hero-play" disabled><span aria-hidden="true">▶</span> Replay a failure</button>
-          <a class="text-link" href="./workbench.html#overview">Open workbench <span aria-hidden="true">↗</span></a>
+        <h1 id="headline">When a queue fails, <em>what gets through?</em></h1>
+        <div class="pitch-actions">
+          <p>Replay a real outage. See how two queue policies handle the same failure, then follow individual jobs in the workbench.</p>
+          <div class="hero-actions">
+            <button class="button primary" type="button" id="hero-play" disabled><span aria-hidden="true">▶</span> Replay a failure</button>
+            <a class="text-link" href="./workbench.html#overview">Open workbench <span aria-hidden="true">↗</span></a>
+          </div>
         </div>
       </div>
       <section class="trace" id="demo" aria-labelledby="trace-title">
         <header class="trace-head">
-          <div><h2 id="trace-title">A receiver goes down</h2><p>Noisy tenant · seed 42</p></div>
-          <div class="toggle" role="group" aria-label="Queue policy">
-            <button type="button" data-policy="fair" aria-pressed="true" disabled>Fair queue</button>
-            <button type="button" data-policy="fixed" aria-pressed="false" disabled>Shared FIFO</button>
-          </div>
+          <div><h2 id="trace-title">The receiver outage</h2><p>Noisy tenant · seed 42</p></div>
+          <button class="share" id="share-replay" type="button" disabled>Copy frame link <span aria-hidden="true">↗</span></button>
+          <span class="sr-only" id="share-feedback" role="status"></span>
         </header>
-        <div class="trace-middle">
-          <span><i aria-hidden="true"></i> Outstanding jobs</span>
-          <span><i aria-hidden="true"></i> Receiver fault</span>
-        </div>
-        <canvas aria-hidden="true"></canvas>
-        <div class="cursor-controls">
-          <button type="button" id="trace-play" disabled>Play run</button>
-          <input aria-label="Inspect time" id="trace-time" type="range" min="0" max="0" value="0" disabled>
-          <output id="trace-sample" for="trace-time" aria-live="off">Loading replay</output>
-        </div>
-        <div class="chapters" role="group" aria-label="Jump to a recovery moment">
-          <button type="button" data-chapter="0" disabled>Load starts</button>
-          <button type="button" data-chapter="1" disabled>Receiver fails</button>
-          <button type="button" data-chapter="2" disabled>Recovery begins</button>
-        </div>
-        <noscript><p class="trace-notice">Enable JavaScript for replay or browse the <a href="#findings">recorded findings</a>.</p></noscript>
-        <div class="trace-reads" aria-label="Whole-run metrics">
-          <div><span>Quiet tenant p95 wait</span><strong><span id="quiet-wait">15</span> <small>ms</small></strong></div>
-          <div><span>Peak outstanding</span><strong id="peak">765</strong></div>
+        <input class="frame-url" id="frame-url" aria-label="Replay frame link" type="url" readonly hidden>
+        <div class="trace-layout">
+          <div class="trace-plot">
+            <div class="trace-middle">
+              <span><i aria-hidden="true"></i> Outstanding jobs</span>
+              <span><i aria-hidden="true"></i> Receiver fault</span>
+              <span id="trace-phase">Recovery begins</span>
+            </div>
+            <canvas aria-hidden="true"></canvas>
+            <div class="cursor-controls">
+              <button type="button" id="trace-play" disabled>Play run</button>
+              <input aria-label="Inspect time" id="trace-time" type="range" min="0" max="0" value="0" disabled>
+              <output id="trace-sample" for="trace-time" aria-live="off">Loading replay</output>
+            </div>
+            <div class="chapters" role="group" aria-label="Jump to a recovery moment">
+              <button type="button" data-chapter="0" disabled>Load starts</button>
+              <button type="button" data-chapter="1" disabled>Receiver fails</button>
+              <button type="button" data-chapter="2" disabled>Recovery begins</button>
+            </div>
+            <noscript><p class="trace-notice">Enable JavaScript for replay or browse the <a href="#findings">recorded findings</a>.</p></noscript>
+          </div>
+          <div class="trace-readout">
+            <h3>How long did quiet jobs wait?</h3>
+            <p>95th-percentile wait before first delivery</p>
+            <div class="policy-options" role="group" aria-label="Compare queue policies">
+              <button type="button" data-policy="fair" aria-pressed="true" disabled>
+                <span>Fair queue</span><strong data-wait>15 ms</strong><span data-bar aria-hidden="true"></span>
+              </button>
+              <button type="button" data-policy="fixed" aria-pressed="false" disabled>
+                <span>Shared FIFO</span><strong data-wait>2,215 ms</strong><span data-bar aria-hidden="true"></span>
+              </button>
+            </div>
+            <div class="trace-reads" aria-label="Selected policy whole-run metrics">
+              <div><span>Jobs completed</span><strong id="completed">1,220</strong></div>
+              <div><span>Peak outstanding</span><strong id="peak">765</strong></div>
+            </div>
+          </div>
         </div>
       </section>
     </section>
@@ -63,7 +81,7 @@
       <section class="wrap findings" id="findings" aria-labelledby="evidence-title">
         <header class="findings-intro">
           <h2 id="evidence-title">Follow the evidence.</h2>
-          <p>A busy tenant builds a backlog while its receiver is down. The replay shows what that does to quieter traffic. The other experiments follow individual jobs through crashes, stale acknowledgments, and broker failover.</p>
+          <p>A busy tenant builds a backlog while its receiver is down. The replay shows what that does to quieter traffic. The experiments below trace what happens after the crash, down to individual delivery attempts and recorded effects.</p>
           <a class="text-link" href="./workbench.html#evidence">Browse the evidence <span aria-hidden="true">↗</span></a>
         </header>
         <div class="proof" aria-label="Benchmark results">

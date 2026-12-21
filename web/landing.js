@@ -64,6 +64,10 @@ async function initializeTrace() {
   const field = document.createElement('canvas');
   const fieldCtx = field.getContext('2d');
   const slider = document.getElementById('trace-time');
+  const phase = document.getElementById('trace-phase');
+  const share = document.getElementById('share-replay');
+  const frameURL = document.getElementById('frame-url');
+  const shareFeedback = document.getElementById('share-feedback');
   const output = document.getElementById('trace-sample');
   const play = document.getElementById('trace-play');
   const heroPlay = document.getElementById('hero-play');
@@ -72,10 +76,14 @@ async function initializeTrace() {
   const faults = scenario.receiver_faults;
   const moments = [0, faults[0].from_ms, scenario.measure_recovery_from_ms];
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const updateQuiet = createNumberTicker(document.getElementById('quiet-wait'));
+  const updateCompleted = createNumberTicker(document.getElementById('completed'));
   const updatePeak = createNumberTicker(document.getElementById('peak'));
   let samples = [], index = 0, width = 0, height = 0, dpr = 1;
-  let positioned = false;
+  const quietWait = run => run.tenants.find(tenant => tenant.name === 'quiet').fresh_queue_p95_ms;
+  const longestWait = Math.max(...runs.map(quietWait), 1);
+  const query = new URLSearchParams(location.search);
+  const sharedTime = query.has('at') ? Number(query.get('at')) : NaN;
+  let activePolicy = 'fair', positioned = false;
   let playing = false, frame = 0, startTime = 0, startSample = 0;
   const x = ms => 41 + (width - 60) * ms / end;
   const y = jobs => 10 + (height - 34) * (1 - jobs / scale);
@@ -197,6 +205,8 @@ async function initializeTrace() {
     slider.setAttribute('aria-valuetext', time + ', ' + jobs + ' outstanding jobs');
     output.textContent = time + ' · ' + jobs;
     const chapter = moments.findLastIndex(moment => moment <= selected.at_ms);
+    phase.textContent = chapters[chapter].textContent;
+    phase.toggleAttribute('data-fault', inFault(selected.at_ms));
     for (const [i, button] of chapters.entries()) {
       if (i === chapter) button.setAttribute('aria-current', 'step');
       else button.removeAttribute('aria-current');
@@ -234,18 +244,47 @@ async function initializeTrace() {
 
   function select(policy) {
     if (playing) pause();
+    activePolicy = policy;
     for (const control of policies) control.setAttribute('aria-pressed', String(control.dataset.policy === policy));
     const prior = samples[index]?.at_ms ?? scenario.measure_recovery_from_ms;
     const run = runByPolicy.get(policy);
     samples = run.samples;
     slider.max = String(samples.length - 1);
-    updateQuiet(run.tenants.find(tenant => tenant.name === 'quiet').fresh_queue_p95_ms);
+    updateCompleted(run.completed);
     updatePeak(run.sampled_peak_outstanding);
     rasterize();
     show(closest(prior));
   }
 
-  for (const control of policies) control.addEventListener('click', () => select(control.dataset.policy));
+  for (const control of policies) {
+    const wait = quietWait(runByPolicy.get(control.dataset.policy));
+    control.querySelector('[data-wait]').textContent = formatCount.format(wait) + ' ms';
+    control.style.setProperty('--wait-width', (wait / longestWait * 100) + '%');
+    control.addEventListener('click', () => select(control.dataset.policy));
+  }
+  share.addEventListener('click', async () => {
+    pause();
+    const url = new URL(location.href);
+    url.searchParams.set('policy', activePolicy);
+    url.searchParams.set('at', samples[index].at_ms);
+    url.hash = 'demo';
+    try {
+      await navigator.clipboard.writeText(url.href);
+      frameURL.hidden = true;
+      share.textContent = 'Frame link copied';
+      shareFeedback.textContent = 'Frame link copied.';
+    } catch {
+      frameURL.value = url.href;
+      frameURL.hidden = false;
+      frameURL.focus();
+      frameURL.select();
+      shareFeedback.textContent = 'Frame link selected. Press your copy shortcut.';
+    }
+  });
+  share.addEventListener('blur', () => {
+    share.textContent = 'Copy frame link ↗';
+    shareFeedback.textContent = '';
+  });
   play.addEventListener('click', () => playing ? pause() : start());
   for (const [i, button] of chapters.entries()) {
     button.toggleAttribute('data-fault', inFault(moments[i]));
@@ -302,7 +341,12 @@ async function initializeTrace() {
     draw();
   }).observe(canvas);
 
-  select('fair');
+  const sharedPolicy = query.get('policy');
+  select(runByPolicy.has(sharedPolicy) ? sharedPolicy : 'fair');
+  if (Number.isFinite(sharedTime) && sharedTime >= 0 && sharedTime <= end) {
+    positioned = true;
+    show(closest(sharedTime));
+  }
   pause();
-  for (const control of [...chapters, ...policies, slider, play, heroPlay]) control.disabled = false;
+  for (const control of [...chapters, ...policies, slider, play, heroPlay, share]) control.disabled = false;
 }

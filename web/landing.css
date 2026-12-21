@@ -53,11 +53,8 @@ h1 em { color: var(--mint); font-weight: 400; }
 .trace-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 18px; border-bottom: 1px solid var(--line); }
 .trace-head h2 { margin: 0; font-size: 18px; letter-spacing: -.035em; font-weight: 650; }
 .trace-head p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
-.toggle { display: inline-flex; flex-shrink: 0; background: var(--ink); border: 1px solid var(--line); border-radius: 3px; }
-.toggle button, #trace-play, .chapters button { color: var(--muted); background: transparent; border: 0; font-size: 12px; font-weight: 650; }
-.toggle button { padding: 0 10px; min-height: 42px; white-space: nowrap; transition: background-color .18s var(--ease), color .18s var(--ease); }
-.toggle button[aria-pressed="true"] { color: var(--cream); background: #364c3f; }
-.toggle button:hover, .chapters button:hover, #trace-play:hover { color: var(--cream); }
+#trace-play, .chapters button { color: var(--muted); background: transparent; border: 0; font-size: 12px; font-weight: 650; }
+.chapters button:hover, #trace-play:hover { color: var(--cream); }
 .trace-middle { display: flex; gap: 16px; padding: 14px 18px 3px; color: var(--muted); font-size: 11px; }
 .trace-middle span { display: inline-flex; align-items: center; gap: 6px; }
 .trace-middle i { width: 7px; height: 7px; background: var(--mint); }
@@ -135,7 +132,6 @@ details[open] summary i::after { rotate: 0deg; }
   .pitch p { margin-block: 20px; }
   .trace-head { gap: 6px; padding: 10px 9px; }
   .trace-head h2 { font-size: 15px; }
-  .toggle button { padding: 0 6px; font-size: 11px; }
   .cursor-controls, .chapters { padding-inline: 9px; }
   .cursor-controls { gap: 6px; }
   #trace-play { min-width: 62px; }
@@ -144,3 +140,61 @@ details[open] summary i::after { rotate: 0deg; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
 }
+
+/* The headline and replay share the same page grid. The dark surface is the instrument. */
+:root { --paper: #f4f0e5; --ink: #182621; --surface: #172922; }
+.intro { background: var(--paper); color: var(--ink); }
+.site-nav { border-color: #c7cbbd; }
+.site-nav .mark { color: #38604c; }
+nav a, .nav-link { color: #435247; }
+nav a:hover, .nav-link:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 5px; }
+.hero { display: block; min-height: 0; padding-block: clamp(40px, 5.5vw, 86px) clamp(48px, 7vw, 104px); }
+.pitch { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, .44fr); align-items: end; gap: 24px 38px; margin-bottom: clamp(28px, 4vw, 64px); }
+h1 { max-width: 14ch; font-size: clamp(58px, 7.5vw, 116px); line-height: .94; }
+h1 em { color: #38604c; }
+.pitch p { margin: 0 0 14px; color: #435247; font-size: clamp(15px, 1.4vw, 19px); max-width: 34ch; }
+.hero-actions { gap: 8px 20px; }
+.primary { background: var(--ink); color: var(--cream); }
+.primary:hover { background: #38604c; }
+.primary:focus-visible { outline-color: var(--ink); }
+.trace { background: var(--surface); color: var(--cream); border-color: var(--surface); }
+.trace-head { padding: 13px clamp(12px, 2.5vw, 32px); }
+.trace-head h2 { font-size: clamp(17px, 2vw, 24px); }
+.share { white-space: nowrap; min-height: 44px; padding: 0; background: none; color: var(--mint); border: 0; font-size: 12px; text-decoration: underline; text-underline-offset: 4px; }
+.trace-layout { display: grid; grid-template-columns: minmax(0, 2.55fr) minmax(240px, 1fr); }
+.trace-plot { min-width: 0; padding: 6px clamp(3px, 1.2vw, 18px) 0; }
+.trace canvas { height: clamp(168px, 18vw, 268px); }
+.trace-middle { align-items: center; min-height: 38px; flex-wrap: wrap; gap: 4px 16px; padding-top: 4px; }
+#trace-phase { margin-left: auto; color: var(--cream); font-size: 12px; font-weight: 650; }
+#trace-phase[data-fault] { color: var(--amber); }
+.trace-readout { display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: 20px clamp(14px, 2vw, 28px); border-left: 1px solid var(--line); }
+.trace-readout h3 { margin: 0 0 2px; font: 400 clamp(22px, 2.3vw, 33px)/1.05 Georgia, serif; letter-spacing: -.04em; }
+.trace-readout p { margin: 7px 0 14px; color: var(--muted); font-size: 12px; }
+.policy-options { display: grid; gap: 6px; }
+.policy-options button { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 10px; min-height: 48px; padding: 7px 9px; background: transparent; border: 1px solid var(--line); color: var(--muted); text-align: left; font-size: 13px; transition: background-color .18s var(--ease); }
+.policy-options button[aria-pressed="true"], .policy-options button:hover { background: #30473a; color: var(--cream); }
+.policy-options strong { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--cream); }
+.policy-options [data-bar] { grid-column: 1 / -1; display: block; height: 3px; background: #53675b; }
+.policy-options [data-bar]::after { content: ""; display: block; height: 100%; min-width: 2px; width: var(--wait-width, 0%); background: var(--mint); }
+.trace-reads { margin-top: 16px; }
+.trace-reads > div { padding: 9px 4px 0 0; }
+.trace-reads > div + div { padding-left: 10px; }
+.trace-reads strong { margin-top: 3px; font-size: clamp(23px, 2vw, 29px); }
+.findings { border-top: 1px solid #adb2a4; }
+@media (max-width: 900px) {
+  h1 { font-size: clamp(51px, 9vw, 85px); }
+  .trace-layout { grid-template-columns: minmax(0, 1.75fr) minmax(210px, 1fr); }
+}
+@media (max-width: 670px) {
+  .pitch { grid-template-columns: 1fr; gap: 15px; }
+  .pitch p { margin-bottom: 8px; }
+  .trace-layout { grid-template-columns: 1fr; }
+  .trace-readout { border-left: 0; border-top: 1px solid var(--line); }
+  .trace canvas { height: clamp(155px, 39vw, 212px); }
+}
+@media (max-width: 360px) {
+  h1 { font-size: 45px; }
+  .trace-middle { column-gap: 9px; }
+  #trace-phase { margin-left: 0; }
+}
+.frame-url { width: calc(100% - 36px); margin: 10px 18px 0; padding: 8px; background: var(--ink); color: var(--cream); border: 1px solid var(--line); font: 12px ui-monospace, monospace; }

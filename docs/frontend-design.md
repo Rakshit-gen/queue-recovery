@@ -42,3 +42,5 @@ Image prompt:
 5. **Use the same page at every width.** Keep the content order, touch-size controls, and current phase at narrow widths. Stack the interface instead of cropping it. Avoid hover-only information. Check keyboard, reduced-motion, mobile, and deployment under a path prefix.
 
 The dithered field uses ordered quantization of sample height and measured receiver fault intervals. The cursor marks the sample under inspection and the stepped trace retains the actual values. Dither cells form a texture and carry no per-job meaning.
+
+The landing layout gives the replay the full page width to keep the trace and policy comparison legible at the same time. Both quiet-tenant wait measurements are presented on a shared linear scale. The policy selector switches the plot at the nearest recorded sample, and a frame link restores the selected policy and recorded time.
