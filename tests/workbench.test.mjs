@@ -33,3 +33,10 @@ test('invalid source reports fail clearly',()=>{
   assert.equal(label('toString'),'toString');
   assert.equal(median([null,5,1,9]),5);
 });
+
+
+test('landing hover reveal meets at the selected sample without changing source data',async()=>{
+  const {revealAt}=await import('../web/vendor/evilcharts-hover-reveal.js');
+  const values=Object.freeze([1,2,3,4]);
+  assert.deepEqual(revealAt(values,1),[[1,2,null,null],[null,2,3,4]]);
+});

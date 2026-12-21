@@ -26,6 +26,8 @@ for target in darwin-amd64 darwin-arm64 linux-amd64 linux-arm64; do
   CGO_ENABLED=0 GOOS="$platform" GOARCH="$architecture" go build -trimpath -buildvcs=false \
     -ldflags="-s -w" -o "$release_dir/$name/recovery-example-worker" ./cmd/recovery-example-worker
   cp README.md "$release_dir/$name/"
+  mkdir "$release_dir/$name/third-party"
+  cp web/vendor/*-LICENSE.txt "$release_dir/$name/third-party/"
   cp -R docs benchmarks scenarios "$release_dir/$name/"
   if [[ -f LICENSE ]]; then
     cp LICENSE "$release_dir/$name/"
