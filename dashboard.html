@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Queue Recovery — benchmark</title>
+<style>
+:root {
+  color-scheme: light; font: 15px/1.55 system-ui, sans-serif;
+  --paper:#f2f4ef; --panel:#fcfdf9; --ink:#182620; --muted:#4b6156;
+  --line:#cad4c9; --accent:#1f624d; --fault:#a94825;
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); }
+main { max-width:1180px; margin:auto; padding:48px clamp(16px,4vw,54px) 72px; }
+header { padding-bottom:26px; border-bottom:1px solid var(--line); }
+h1,h2,h3,p { margin:0; }
+h1 { font-size:clamp(2.5rem,6vw,5rem); line-height:1; letter-spacing:-.07em; }
+h2 { font-size:1.25rem; letter-spacing:-.03em; }
+h3 { font-size:1rem; }
+header p { margin-top:16px; color:var(--muted); max-width:68ch; }
+.controls { display:flex; flex-wrap:wrap; gap:14px; margin:24px 0; }
+label { display:grid; gap:4px; color:var(--muted); font-size:.84rem; font-weight:650; min-width:160px; }
+select { font:inherit; color:var(--ink); padding:8px 12px; border:1px solid #83968a; border-radius:5px; background:var(--panel); }
+:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+section { background:var(--panel); border:1px solid var(--line); border-radius:8px; margin:16px 0; padding:clamp(14px,3vw,24px); }
+section p { color:var(--muted); margin:5px 0 12px; }
+.scroll { overflow:auto; }
+table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; min-width:490px; font-size:.9rem; }
+th,td { padding:10px; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap; }
+th:first-child,td:first-child { text-align:left; }
+th { color:var(--muted); font-size:.82rem; }
+tbody tr:last-child > * { border-bottom:0; }
+.pass { color:#175d3f; font-weight:650; }
+.fail { color:#9b351c; font-weight:650; }
+svg { display:block; width:100%; height:auto; min-width:480px; }
+svg text { fill:var(--muted); font-size:13px; font-variant-numeric:tabular-nums; }
+.legend { list-style:none; display:flex; flex-wrap:wrap; gap:8px 20px; margin:12px 0 0; padding:0; }
+.legend li { display:flex; align-items:center; gap:7px; font-size:.88rem; }
+.swatch { width:16px; height:3px; }
+mark { background:#f5e4d5; color:var(--ink); padding:0 4px; }
+details { border-top:1px solid var(--line); margin:14px 0 0; padding-top:9px; }
+summary { cursor:pointer; font-weight:650; }
+#notes ul { padding-left:20px; margin:7px 0; }
+footer { color:var(--muted); margin-top:24px; font-size:.84rem; }
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Queue Recovery</h1>
+<p>Compare webhook delivery policies under the same load and fault schedule. Select a seed to inspect the trial timeline, or compare medians across seeds.</p>
+</header>
+<p id="abort" hidden></p>
+<div class="controls" aria-label="Benchmark filters">
+<label>Scenario<select id="scenario"></select></label>
+<label>Seed<select id="seed"></select></label>
+<label>Timeline<select id="metric">
+<option value="pending">Outstanding jobs</option>
+<option value="completed">Completed jobs</option>
+<option value="attempts">Delivery attempts</option>
+<option value="leased">Active leases</option>
+<option value="delayed">Delayed retries</option>
+</select></label>
+</div>
+<section aria-labelledby="overview-title">
+<h2 id="overview-title">Policy comparison</h2>
+<p id="setup"></p>
+<div class="scroll" tabindex="0"><table id="overview"></table></div>
+</section>
+<section aria-labelledby="timeline-title">
+<h2 id="timeline-title">Trial timeline</h2>
+<p id="timeline-description"></p>
+<div class="scroll" tabindex="0"><svg id="plot" viewBox="0 0 900 340" role="img" aria-labelledby="timeline-title timeline-description"></svg></div>
+<ul class="legend" id="legend"></ul>
+</section>
+<section aria-labelledby="tenant-title">
+<h2 id="tenant-title">Tenant outcomes</h2>
+<p>Fresh queue wait covers jobs submitted after the recovery measurement point. Delivery latency includes all successful jobs.</p>
+<div class="scroll" tabindex="0"><table id="tenants"></table></div>
+</section>
+<section id="notes" aria-labelledby="notes-title"><h2 id="notes-title">Gate failures and worker events</h2><div id="details"></div></section>
+<footer id="metadata"></footer>
+</main>
+<script>
+'use strict';
+const report = {{.}};
+const byId = id => document.getElementById(id);
+const scenarioInput = byId('scenario');
+const seedInput = byId('seed');
+const metricInput = byId('metric');
+const palette = {'fixed':'#925232', 'budgeted-fifo':'#8064a2', 'budgeted':'#2c6b9c', 'fair':'#1f624d'};
+const svgNS = 'http://www.w3.org/2000/svg';
+const fmt = value => value == null ? '—' : value.toLocaleString('en');
+const unit = value => value == null ? '—' : fmt(value) + ' ms';
+const ticks = (count, max) => Array.from({length:count+1}, (_,i) => i * max/count);
+
+function el(parent, tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (className) node.className = className;
+  parent.append(node);
+  return node;
+}
+
+function shape(parent, tag, attributes, label) {
+  const node = document.createElementNS(svgNS, tag);
+  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+  if (label !== undefined) node.textContent = label;
+  parent.append(node);
+  return node;
+}
+
+function table(target, columns, rows) {
+  target.replaceChildren();
+  const header = el(el(target,'thead'),'tr');
+  for (const column of columns) {
+    const cell = el(header,'th',column);
+    cell.scope = 'col';
+  }
+  const body = el(target,'tbody');
+  for (const row of rows) {
+    const tr = el(body,'tr');
+    for (const [i, cell] of row.entries()) {
+      if (i === 0) {
+        const label = el(tr,'th',cell);
+        label.scope = 'row';
+      } else if (Array.isArray(cell)) {
+        el(tr,'td',cell[0],cell[1]);
+      } else {
+        el(tr,'td',cell);
+      }
+    }
+  }
+}
+
+function median(values) {
+  const sorted = values.filter(value => value != null).sort((a,b) => a-b);
+  const middle = Math.floor(sorted.length/2);
+  if (!sorted.length) return null;
+  return sorted.length % 2 ? sorted[middle] : (sorted[middle-1]+sorted[middle])/2;
+}
+
+const med = (rows, key) => median(rows.map(row => row[key]));
+const activeScenario = () => report.scenarios.find(cfg => cfg.name === scenarioInput.value);
+const activeTrials = () => report.trials.filter(trial => trial.scenario === scenarioInput.value);
+
+function groupByPolicy(rows) {
+  const groups = new Map();
+  for (const trial of rows) {
+    if (!groups.has(trial.policy)) groups.set(trial.policy, []);
+    groups.get(trial.policy).push(trial);
+  }
+  return groups;
+}
+
+function resetSeeds() {
+  seedInput.replaceChildren();
+  const seeds = Array.from(new Set(activeTrials().map(trial => trial.seed))).sort((a,b) => a-b);
+  el(seedInput,'option','All seeds').value = 'all';
+  for (const seed of seeds) el(seedInput,'option',String(seed)).value = seed;
+}
+
+function renderSummary(cfg, groups) {
+  byId('setup').textContent = fmt(cfg.workers) + ' workers across ' + fmt(cfg.worker_processes) +
+    ' processes · Lease ' + unit(cfg.lease_ms) + ' · Recovery measured from ' + unit(cfg.measure_recovery_from_ms);
+  const rows = [];
+  const tenants = [];
+  for (const [policy, trials] of groups) {
+    const passes = trials.filter(row => row.gate_failures.length === 0).length;
+    rows.push([policy, fmt(med(trials,'completed')), fmt(med(trials,'dead_lettered')), unit(med(trials,'pre_restore_terminal_drain_ms')),
+      fmt(med(trials,'expired_leases')), [passes + '/' + trials.length, passes === trials.length ? 'pass' : 'fail']]);
+    for (const tenant of cfg.tenants) {
+      const samples = trials.flatMap(row => row.tenants.filter(item => item.name === tenant.name));
+      tenants.push([tenant.name + ' / ' + policy, fmt(med(samples,'completed')), fmt(med(samples,'dead_lettered')),
+        unit(med(samples,'pre_restore_queue_p95_ms')), unit(med(samples,'fresh_queue_p95_ms')),
+        unit(med(samples,'delivery_p95_ms')), unit(med(samples,'delivery_p99_ms'))]);
+    }
+  }
+  table(byId('overview'),['Policy','Completed','Dead lettered','Backlog drain','Expired leases','Gate passes'],rows);
+  table(byId('tenants'),['Tenant / policy','Completed','Dead lettered','Pre-restore p95 wait','Fresh p95 wait','Delivery p95','Delivery p99'],tenants);
+}
+
+function renderPlot(cfg, trials) {
+  const selectedSeed = seedInput.value === 'all' ? trials[0]?.seed : Number(seedInput.value);
+  const runs = trials.filter(row => row.seed === selectedSeed);
+  const metric = metricInput.value;
+  const label = metricInput.options[metricInput.selectedIndex].text;
+  const plot = byId('plot');
+  plot.replaceChildren();
+  const legend = byId('legend');
+  legend.replaceChildren();
+  const points = runs.flatMap(row => row.samples || []);
+  if (!points.length) {
+    byId('timeline-description').textContent = 'No timeline samples are available for the selected trial.';
+    return;
+  }
+  byId('timeline-description').textContent = label + ' for seed ' + selectedSeed +
+    '. Shading shows receiver faults. The dashed vertical line marks the recovery measurement point.';
+  const value = sample => metric === 'pending' ? sample.accepted - sample.completed - sample.dead_lettered : sample[metric];
+  const end = Math.max(cfg.measure_recovery_from_ms, ...points.map(item => item.at_ms), 100);
+  const maximum = Math.max(...points.map(value), 4);
+  const yStep = Math.ceil(maximum/4);
+  const left = 64, top = 22, width = 815, height = 265;
+  const x = milliseconds => left + Math.min(milliseconds, end)/end*width;
+  const y = count => top + height - count/(yStep*4)*height;
+  for (const fault of cfg.receiver_faults || []) {
+    shape(plot,'rect',{x:x(fault.from_ms), y:top, width:x(fault.to_ms)-x(fault.from_ms), height, fill:'#f5e4d5'});
+  }
+  for (const tick of ticks(4,yStep*4)) {
+    shape(plot,'line',{x1:left,y1:y(tick),x2:left+width,y2:y(tick),stroke:'#cbd5cb'});
+    shape(plot,'text',{x:left-8,y:y(tick)+4,'text-anchor':'end'},fmt(tick));
+  }
+  for (const tick of ticks(4,end)) {
+    shape(plot,'text',{x:x(tick),y:top+height+22,'text-anchor':'middle'},(tick/1000).toFixed(1)+' s');
+  }
+  shape(plot,'line',{x1:x(cfg.measure_recovery_from_ms),y1:top,x2:x(cfg.measure_recovery_from_ms),y2:top+height,
+    stroke:'#4b6156','stroke-dasharray':'6 5'});
+  for (const run of runs) {
+    const color = palette[run.policy] || '#15231a';
+    const trace = (run.samples || []).map(item => x(item.at_ms)+','+y(value(item))).join(' ');
+    shape(plot,'polyline',{points:trace,fill:'none',stroke:color,'stroke-width':2.5});
+    for (const event of run.events || []) {
+      const point = run.samples.find(item => item.at_ms >= event.at_ms);
+      if (point) {
+        const dot = shape(plot,'circle',{cx:x(event.at_ms),cy:y(value(point)),r:5,fill:color,stroke:'#fff','stroke-width':1});
+        shape(dot,'title',{},run.policy+' · '+event.kind+' · '+unit(event.at_ms));
+      }
+    }
+    const item = el(legend,'li');
+    el(item,'span',undefined,'swatch').style.backgroundColor = color;
+    el(item,'span',run.policy);
+  }
+}
+
+function renderNotes(trials) {
+  const details = byId('details');
+  details.replaceChildren();
+  for (const run of trials) {
+    const items = [...run.gate_failures, ...run.invariant_violations];
+    for (const event of run.events || []) items.push(event.kind+' at '+unit(event.at_ms)+
+      (event.job_id == null ? '' : ' · job '+fmt(event.job_id)));
+    if (run.crashed_job_replayed) items.push('The replacement delivery replayed the crashed job without another effect.');
+    if (!items.length) continue;
+    const block = el(details,'details');
+    el(block,'summary',run.policy+' · seed '+fmt(run.seed));
+    const list = el(block,'ul');
+    for (const item of items) el(list,'li',item);
+  }
+  if (!details.childElementCount) el(details,'p','No gate failures or worker events for the selected runs.');
+}
+
+function render() {
+  const cfg = activeScenario();
+  const trials = activeTrials();
+  const selected = seedInput.value === 'all' ? trials : trials.filter(row => row.seed === Number(seedInput.value));
+  renderSummary(cfg,groupByPolicy(selected));
+  renderPlot(cfg,trials);
+  renderNotes(selected);
+}
+
+for (const cfg of report.scenarios) el(scenarioInput,'option',cfg.name).value = cfg.name;
+if (report.aborted_reason) {
+  byId('abort').textContent = 'Partial report · ' + report.aborted_reason;
+  byId('abort').hidden = false;
+}
+el(byId('metadata'),'span',report.platform+' · '+report.go_version+' · report schema '+report.schema_version);
+scenarioInput.addEventListener('change', () => { resetSeeds(); render(); });
+seedInput.addEventListener('change',render);
+metricInput.addEventListener('change',render);
+if (report.scenarios.length) { resetSeeds(); render(); }
+</script>
+</body>
+</html>
