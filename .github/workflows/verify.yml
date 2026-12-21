@@ -13,7 +13,7 @@ jobs:
           go-version-file: go.mod
       - name: Install Redis
         run: |
-          sudo apt-get update
+          sudo apt-get update -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=-
           sudo apt-get install -y redis-server redis-tools
       - name: Verify formatting and static analysis
         run: |
@@ -49,7 +49,7 @@ jobs:
           go-version-file: go.mod
       - name: Install Redis and a pinned NATS server
         run: |
-          sudo apt-get update
+          sudo apt-get update -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=-
           sudo apt-get install -y redis-server redis-tools
           GOBIN="$RUNNER_TEMP/engine-tools" go install github.com/nats-io/nats-server/v2@v2.12.4
       - name: Exercise Redis Streams and NATS JetStream contracts
@@ -77,7 +77,7 @@ jobs:
           go-version-file: go.mod
       - name: Install Redis and PostgreSQL
         run: |
-          sudo apt-get update
+          sudo apt-get update -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=-
           sudo apt-get install -y redis-server postgresql
       - name: Verify an external worker recovers exactly one Postgres effect
         run: ./scripts/reproduce.sh external -pg-bin "$(pg_config --bindir)" -profile safe -require-safe -json external.json
