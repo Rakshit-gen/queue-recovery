@@ -8,7 +8,7 @@ The harness is distributed as a single Go binary. Crash probes start real worker
 
 ## Open the workbench
 
-[Open the hosted workbench](https://rakshit-gen.github.io/queue-recovery/) or run the same interface from the release binary.
+[Visit the project site](https://rakshit-gen.github.io/queue-recovery/) or [open the workbench](https://rakshit-gen.github.io/queue-recovery/workbench.html) or run the same interface from the release binary.
 
 ```sh
 go run . web
