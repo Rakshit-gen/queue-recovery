@@ -3,89 +3,93 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f3f1e8">
-<meta name="description" content="Queue Recovery tests what survives worker crashes, queue rollbacks, and broker failover. Reproduce failures and reconcile effects.">
-<title>Queue Recovery — Reproduce failures. Reconcile effects.</title>
+<meta name="theme-color" content="#14241f">
+<meta name="description" content="Replay real queue failures. Inspect the backlog, compare retry policies, and verify which jobs made it through.">
+<title>Queue Recovery — See what survives a failure</title>
 <link rel="stylesheet" href="./landing.css">
 <script type="module" src="./landing.js"></script>
 </head>
 <body>
 <a href="#main" class="skip">Skip to content</a>
-<header class="site-nav">
-  <div class="wrap nav-inner">
-    <a class="wordmark" href="./" aria-label="Queue Recovery home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Queue Recovery</a>
-    <nav aria-label="Main navigation"><a href="#demo">Try it</a><a href="#findings">Evidence</a><a href="#reproduce">Run locally</a></nav>
-    <a class="nav-link" href="https://github.com/Rakshit-gen/queue-recovery">GitHub <span aria-hidden="true">↗</span></a>
-  </div>
-</header>
-<main id="main">
-  <section class="wrap hero" aria-labelledby="headline">
-    <div class="pitch">
-      <h1 id="headline">When things<br> go <em>wrong.</em></h1>
-      <p>A recovery lab for the work you can’t afford to lose. Follow real jobs through worker crashes, lost acknowledgments, and broker failover.</p>
-      <div class="hero-actions">
-        <a class="button primary" href="#demo">Play a recovery <span aria-hidden="true">↓</span></a>
-        <a class="text-link" href="./workbench.html#overview">Open workbench <span aria-hidden="true">↗</span></a>
-      </div>
+<div class="intro">
+  <header class="site-nav">
+    <div class="wrap nav-inner">
+      <a class="wordmark" href="./" aria-label="Queue Recovery home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Queue Recovery</a>
+      <nav aria-label="Main navigation"><a href="#demo">Replay</a><a href="#findings">Evidence</a><a href="#reproduce">Run locally</a></nav>
+      <a class="nav-link" href="https://github.com/Rakshit-gen/queue-recovery">GitHub <span aria-hidden="true">↗</span></a>
     </div>
-    <figure class="hero-photo">
-      <img src="./media/recovery-coast.webp" width="1536" height="1024" alt="Waves part around a sandstone outcrop and come together along the shore" fetchpriority="high">
-    </figure>
-  </section>
-  <section class="wrap proof" aria-label="Benchmark results">
-    <div><strong>147</strong><span>broker conformance trials</span></div>
-    <div><strong>75,600</strong><span>jobs reconciled</span></div>
-    <div><strong>7</strong><span>leader failures tested</span></div>
-  </section>
-  <section class="wrap demo" id="demo" aria-labelledby="demo-heading">
-    <div class="demo-copy">
-      <h2 id="demo-heading">Watch a queue<br> find its footing.</h2>
-      <p>A burst from one tenant fills the queue while its receiver is down. Switch policies to see how long the quiet tenant waits when work resumes.</p>
-      <div class="chapters" aria-label="Jump to a recovery moment">
-        <button type="button" data-chapter="0"><span>01</span> Load starts</button>
-        <button type="button" data-chapter="1"><span>02</span> Receiver fails</button>
-        <button type="button" data-chapter="2"><span>03</span> Recovery begins</button>
-      </div>
-    </div>
-    <section class="trace" aria-labelledby="trace-title">
-      <header class="trace-head">
-        <div><h2 id="trace-title">Noisy tenant recovery</h2><p>Recorded run · seed 42</p></div>
-        <div class="toggle" role="group" aria-label="Queue policy">
-          <button type="button" data-policy="fair" aria-pressed="true">Fair queue</button>
-          <button type="button" data-policy="fixed" aria-pressed="false">Shared FIFO</button>
+  </header>
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="headline">
+      <div class="pitch">
+        <h1 id="headline">See what survives<br>a <em>queue failure.</em></h1>
+        <p>Replay real failures, compare recovery policies, and verify which jobs made it through.</p>
+        <div class="hero-actions">
+          <button class="button primary" type="button" id="hero-play" disabled><span aria-hidden="true">▶</span> Replay a failure</button>
+          <a class="text-link" href="./workbench.html#overview">Open workbench <span aria-hidden="true">↗</span></a>
         </div>
-      </header>
-      <div class="trace-middle"><span><i aria-hidden="true"></i> Outstanding jobs</span><span><i aria-hidden="true"></i> Receiver fault</span><button type="button" class="play" id="trace-play"><span aria-hidden="true">▶</span> Play run</button></div>
-      <canvas aria-hidden="true"></canvas>
-      <div class="cursor-controls"><label for="trace-time">Inspect time</label><input id="trace-time" type="range" min="0" max="0" value="0"><output id="trace-sample" for="trace-time">Loading</output></div>
-      <div class="trace-reads">
-        <div><span>Quiet tenant p95 wait</span><strong><span id="quiet-wait">15</span> <small>ms</small></strong></div>
-        <div><span>Peak outstanding</span><strong id="peak">765</strong></div>
-        <a href="./workbench.html#overview">Inspect full run <span aria-hidden="true">↗</span></a>
       </div>
+      <section class="trace" id="demo" aria-labelledby="trace-title">
+        <header class="trace-head">
+          <div><h2 id="trace-title">A receiver goes down</h2><p>Noisy tenant · seed 42</p></div>
+          <div class="toggle" role="group" aria-label="Queue policy">
+            <button type="button" data-policy="fair" aria-pressed="true" disabled>Fair queue</button>
+            <button type="button" data-policy="fixed" aria-pressed="false" disabled>Shared FIFO</button>
+          </div>
+        </header>
+        <div class="trace-middle">
+          <span><i aria-hidden="true"></i> Outstanding jobs</span>
+          <span><i aria-hidden="true"></i> Receiver fault</span>
+        </div>
+        <canvas aria-hidden="true"></canvas>
+        <div class="cursor-controls">
+          <button type="button" id="trace-play" disabled>Play run</button>
+          <input aria-label="Inspect time" id="trace-time" type="range" min="0" max="0" value="0" disabled>
+          <output id="trace-sample" for="trace-time" aria-live="off">Loading replay</output>
+        </div>
+        <div class="chapters" role="group" aria-label="Jump to a recovery moment">
+          <button type="button" data-chapter="0" disabled>Load starts</button>
+          <button type="button" data-chapter="1" disabled>Receiver fails</button>
+          <button type="button" data-chapter="2" disabled>Recovery begins</button>
+        </div>
+        <noscript><p class="trace-notice">Enable JavaScript for replay or browse the <a href="#findings">recorded findings</a>.</p></noscript>
+        <div class="trace-reads" aria-label="Whole-run metrics">
+          <div><span>Quiet tenant p95 wait</span><strong><span id="quiet-wait">15</span> <small>ms</small></strong></div>
+          <div><span>Peak outstanding</span><strong id="peak">765</strong></div>
+        </div>
+      </section>
     </section>
-  </section>
-  <section class="wrap evidence" id="findings" aria-labelledby="evidence-title">
-    <h2 id="evidence-title">The cases.</h2>
-    <div class="evidence-list">
-      <details name="recovery-cases" open><summary><span>01</span>A worker dies after committing<i aria-hidden="true"></i></summary><div class="evidence-body"><p>The replacement worker sees the same job. PostgreSQL records a second delivery attempt and keeps exactly one effect.</p><a href="https://github.com/Rakshit-gen/queue-recovery/blob/main/benchmarks/EXTERNAL.md">Worker crash results <span aria-hidden="true">↗</span></a></div></details>
-      <details name="recovery-cases"><summary><span>02</span>A stale worker acknowledges<i aria-hidden="true"></i></summary><div class="evidence-body"><p>The guarded Redis adapter rejects an old delivery generation, even when the replacement reuses the consumer name.</p><a href="./workbench.html#evidence">Broker contracts <span aria-hidden="true">↗</span></a></div></details>
-      <details name="recovery-cases"><summary><span>03</span>A stream loses its leader<i aria-hidden="true"></i></summary><div class="evidence-body"><p>Three JetStream nodes, seven leader kills, and every confirmed publish reconciled against the effect journal.</p><a href="https://github.com/Rakshit-gen/queue-recovery/blob/main/benchmarks/FAILOVER.md">Failover results <span aria-hidden="true">↗</span></a></div></details>
-    </div>
-  </section>
-  <section id="reproduce" class="reproduce" aria-labelledby="repro-title">
-    <div class="wrap repro-inner">
-      <div><h2 id="repro-title">Run the same test.</h2><p>The external worker demo starts disposable local Redis and Postgres instances. It needs Go, Redis and PostgreSQL on PATH.</p></div>
-      <div class="terminal">
-        <div><span>External worker demo</span><button type="button" id="copy">Copy commands</button></div>
-        <pre id="command"><code>git clone https://github.com/Rakshit-gen/queue-recovery.git
+    <div class="support">
+      <section class="wrap findings" id="findings" aria-labelledby="evidence-title">
+        <header class="findings-intro">
+          <h2 id="evidence-title">Follow the evidence.</h2>
+          <p>A busy tenant builds a backlog while its receiver is down. The replay shows what that does to quieter traffic. The other experiments follow individual jobs through crashes, stale acknowledgments, and broker failover.</p>
+          <a class="text-link" href="./workbench.html#evidence">Browse the evidence <span aria-hidden="true">↗</span></a>
+        </header>
+        <div class="proof" aria-label="Benchmark results">
+          <div><strong>147</strong><span>broker conformance trials</span></div>
+          <div><strong>75,600</strong><span>jobs reconciled</span></div>
+          <div><strong>7</strong><span>leader failures tested</span></div>
+        </div>
+        <div class="evidence-list">
+          <details name="recovery-cases" open><summary>A worker dies after committing<i aria-hidden="true"></i></summary><div class="evidence-body"><p>The replacement worker sees the same job. PostgreSQL records a second delivery attempt and keeps exactly one effect.</p><a href="https://github.com/Rakshit-gen/queue-recovery/blob/main/benchmarks/EXTERNAL.md">Worker crash results <span aria-hidden="true">↗</span></a></div></details>
+          <details name="recovery-cases"><summary>A stale worker acknowledges<i aria-hidden="true"></i></summary><div class="evidence-body"><p>The guarded Redis adapter rejects an old delivery generation, even when the replacement reuses the consumer name.</p><a href="./workbench.html#evidence">Broker contracts <span aria-hidden="true">↗</span></a></div></details>
+          <details name="recovery-cases"><summary>A stream loses its leader<i aria-hidden="true"></i></summary><div class="evidence-body"><p>Across three JetStream nodes and seven leader kills, every confirmed publish was reconciled against the effect journal.</p><a href="https://github.com/Rakshit-gen/queue-recovery/blob/main/benchmarks/FAILOVER.md">Failover results <span aria-hidden="true">↗</span></a></div></details>
+        </div>
+      </section>
+      <section class="wrap reproduce" id="reproduce" aria-labelledby="repro-title">
+        <div><h2 id="repro-title">Run the same test.</h2><p>The external worker demo starts disposable local Redis and Postgres instances. It needs Go, Redis and PostgreSQL on PATH.</p></div>
+        <div class="terminal">
+          <div><span>External worker demo</span><button type="button" id="copy" disabled>Copy commands</button></div>
+          <pre id="command"><code>git clone https://github.com/Rakshit-gen/queue-recovery.git
 cd queue-recovery
 ./scripts/reproduce.sh</code></pre>
-        <span id="copy-feedback" role="status"></span>
-      </div>
+          <span id="copy-feedback" role="status"></span>
+        </div>
+      </section>
     </div>
-  </section>
-</main>
+  </main>
+</div>
 <footer class="wrap footer"><a class="wordmark" href="./"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Queue Recovery</a><a href="./components.html">Component credits</a><a href="https://github.com/Rakshit-gen/queue-recovery/releases">Releases <span aria-hidden="true">↗</span></a></footer>
 </body>
 </html>

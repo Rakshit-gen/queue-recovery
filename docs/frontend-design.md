@@ -25,10 +25,20 @@ The retry lab runs an open-loop dispatch cap and capped exponential backoff agai
 The workbench ships with system fonts and no third-party client dependency. Motion is disabled for view transitions when reduced motion is requested. Chart playback stays explicit, and range and series controls retain keyboard access.
 
 
-## Landing artwork
+## Previous landing artwork
 
 `web/media/recovery-coast.webp` was created with the built-in ImageGen tool and encoded as WebP. The workbench uses horizontal navigation and the landing demo supports playback and event jumps from real sample timestamps.
 
 Image prompt:
 
 > Use case: photorealistic-natural. Asset type: editorial web hero photograph. A refined drone photograph directly overhead of pale turquoise Pacific water curling in towards sandy terracotta sandstone on a remote coast. Wide landscape 3:2 composition. Rock is on the right-hand third and upper edge, ocean fills the left and center with two elegant fine white foam lines that split around a small flat sandstone outcrop and meet again downstream. Warm dawn light on rock, rich mineral texture, deep almost forest-green teal in the offshore water, soft water movement, sophisticated travel or architecture magazine photography. Full bleed, realistic, striking from a distance, restful color, no people, no text, no built structures, no graphics, no gradient overlays.
+
+## Landing design guidelines
+
+1. **Lead with the task.** Establish queue recovery in the headline and make replay the first action. Keep navigation horizontal. Bring the actual workbench and its evidence within one click. Linear puts a working product surface next to its pitch. Resend makes the first developer action immediate. [Linear](https://linear.app/) · [Resend](https://resend.com/)
+2. **Give the page one visual signature.** Use quiet typography, aligned edges, a dark ink canvas and a warm paper reading surface. Reserve amber for the fault window. Use one ordered-dither visualization, where the height represents sampled outstanding jobs. Vercel gives a single graphic room to read, and Raycast builds its visual language around an interaction specific to its product. [Vercel](https://vercel.com/) · [Raycast](https://www.raycast.com/)
+3. **Make motion explain a change.** Move the dithered field and cursor with the recorded timeline. Play on explicit request, pause out of view, and let readers switch policy or seek without waiting. Respect reduced motion across counters, scroll, and playback. Provide a stable keyboard control and a textual sample readout.
+4. **Layer the proof.** Start with the recorded incident, then give readers the benchmark numbers, failure cases, and the commands to reproduce a run. Separate instantaneous samples from whole-run metrics. Stripe progressively moves from product story to examples and implementation. [Stripe](https://stripe.com/)
+5. **Use the same page at every width.** Keep the content order, touch-size controls, and current phase at narrow widths. Stack the interface instead of cropping it. Avoid hover-only information. Check keyboard, reduced-motion, mobile, and deployment under a path prefix.
+
+The dithered field uses ordered quantization of sample height and measured receiver fault intervals. The cursor marks the sample under inspection and the stepped trace retains the actual values. Dither cells form a texture and carry no per-job meaning.

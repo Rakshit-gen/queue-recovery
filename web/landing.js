@@ -1,203 +1,308 @@
 import {createNumberTicker} from './vendor/beui-number-ticker.js';
 import {revealAt} from './vendor/evilcharts-hover-reveal.js';
 
-const workbenchRoutes=new Set(['#overview','#jobs','#dead','#retry','#evidence']);
-function redirectLegacyRoute(){
-  if(workbenchRoutes.has(location.hash)){
-    location.replace(new URL('./workbench.html'+location.hash,location.href));
-    return true;
-  }
-  return false;
+const workbenchRoutes = new Set(['#overview', '#jobs', '#dead', '#retry', '#evidence']);
+function redirectLegacyRoute() {
+  if (!workbenchRoutes.has(location.hash)) return false;
+  location.replace(new URL('./workbench.html' + location.hash, location.href));
+  return true;
 }
-window.addEventListener('hashchange',redirectLegacyRoute);
-if(!redirectLegacyRoute()){
+window.addEventListener('hashchange', redirectLegacyRoute);
+if (!redirectLegacyRoute()) {
   initializeCopy();
-  initializeTrace().catch(()=>{
-    const sample=document.getElementById('trace-sample');
-    sample.textContent='Preview unavailable';
-    document.getElementById('trace-time').disabled=true;
-    for(const button of document.querySelectorAll('[data-policy]'))button.disabled=true;
+  initializeTrace().catch(() => {
+    document.getElementById('trace-sample').textContent = 'Replay unavailable';
   });
 }
 
-function initializeCopy(){
-  const copy=document.getElementById('copy');
-  copy.addEventListener('click',async()=>{
-    const command=document.getElementById('command');
-    const feedback=document.getElementById('copy-feedback');
-    try{
+function initializeCopy() {
+  const copy = document.getElementById('copy');
+  copy.disabled = false;
+  copy.addEventListener('click', async () => {
+    const command = document.getElementById('command');
+    const feedback = document.getElementById('copy-feedback');
+    try {
       await navigator.clipboard.writeText(command.textContent.trim());
-      feedback.textContent='Commands copied.';
-    }catch{
-      const range=document.createRange();
+      feedback.textContent = 'Commands copied.';
+    } catch {
+      const range = document.createRange();
       range.selectNodeContents(command);
-      const selection=window.getSelection();
+      const selection = window.getSelection();
       selection.removeAllRanges();
       selection.addRange(range);
-      feedback.textContent='Commands selected. Press your copy shortcut.';
+      feedback.textContent = 'Commands selected. Press your copy shortcut.';
     }
   });
 }
 
-async function initializeTrace(){
-  const response=await fetch('./data/suite-arm64.json');
-  if(!response.ok)throw new Error('Report unavailable');
-  const report=await response.json();
-  const scenario=report.scenarios.find(s=>s.name==='noisy-tenant');
-  const runs=report.trials.filter(r=>r.scenario==='noisy-tenant'&&r.seed===42&&['fair','fixed'].includes(r.policy));
-  if(!scenario||runs.length!==2)throw new Error('Preview runs unavailable');
-  const runByPolicy=new Map(runs.map(r=>[r.policy,r]));
-  const end=Math.max(...runs.map(r=>r.samples.at(-1).at_ms));
-  const peak=Math.max(...runs.map(r=>r.sampled_peak_outstanding));
-  const step=Math.ceil(peak/4/50)*50;
-  const scale=step*4;
-  const container=document.querySelector('.trace');
-  const canvas=container.querySelector('canvas');
-  const ctx=canvas.getContext('2d');
-  const slider=document.getElementById('trace-time');
-  const output=document.getElementById('trace-sample');
-  const play=document.getElementById('trace-play');
-  const chapters=[...document.querySelectorAll('[data-chapter]')];
-  const moments=[0,scenario.receiver_faults?.[0]?.from_ms??0,scenario.measure_recovery_from_ms];
-  let playing=false, frame=0, startTime=0, startSample=0;
-  const updateQuiet=createNumberTicker(document.getElementById('quiet-wait'));
-  const updatePeak=createNumberTicker(document.getElementById('peak'));
-  let samples=[],index=0,chartWidth=0,chartHeight=0;
-  const box=()=>({left:39,top:11,width:Math.max(10,chartWidth-53),height:Math.max(10,chartHeight-35)});
-  const outstanding=p=>p.accepted-p.completed-p.dead_lettered;
-  function draw(){
-    if(!ctx||!chartWidth||!samples.length)return;
-    const dpr=Math.min(2,window.devicePixelRatio||1);
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    ctx.clearRect(0,0,chartWidth,chartHeight);
-    const {left,top,width,height}=box();
-    const x=ms=>left+width*ms/end;
-    const y=value=>top+height*(1-value/scale);
-    for(const fault of scenario.receiver_faults??[]){
-      ctx.fillStyle='#a557434d';
-      ctx.fillRect(x(fault.from_ms),top,x(fault.to_ms)-x(fault.from_ms),height);
+const BAYER = [
+  [0,  8,  2, 10],
+  [12, 4, 14,  6],
+  [3, 11,  1,  9],
+  [15, 7, 13,  5],
+];
+const outstanding = sample => sample.accepted - sample.completed - sample.dead_lettered;
+const formatCount = new Intl.NumberFormat('en');
+const formatTime = ms => (ms / 1000).toFixed(2) + ' s';
+
+async function initializeTrace() {
+  const response = await fetch('./data/suite-arm64.json');
+  if (!response.ok) throw new Error('Report unavailable');
+  const report = await response.json();
+  const scenario = report.scenarios.find(s => s.name === 'noisy-tenant');
+  const runs = report.trials.filter(r => r.scenario === 'noisy-tenant' && r.seed === 42 && ['fair', 'fixed'].includes(r.policy));
+  if (!scenario || runs.length !== 2) throw new Error('Preview runs unavailable');
+  const runByPolicy = new Map(runs.map(run => [run.policy, run]));
+  const end = Math.max(...runs.map(run => run.samples.at(-1).at_ms));
+  const peak = Math.max(...runs.map(run => run.sampled_peak_outstanding));
+  const step = Math.ceil(peak / 4 / 50) * 50;
+  const scale = step * 4;
+
+  const container = document.querySelector('.trace');
+  const canvas = container.querySelector('canvas');
+  const ctx = canvas.getContext('2d');
+  const field = document.createElement('canvas');
+  const fieldCtx = field.getContext('2d');
+  const slider = document.getElementById('trace-time');
+  const output = document.getElementById('trace-sample');
+  const play = document.getElementById('trace-play');
+  const heroPlay = document.getElementById('hero-play');
+  const chapters = [...container.querySelectorAll('[data-chapter]')];
+  const policies = [...container.querySelectorAll('[data-policy]')];
+  const faults = scenario.receiver_faults;
+  const moments = [0, faults[0].from_ms, scenario.measure_recovery_from_ms];
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const updateQuiet = createNumberTicker(document.getElementById('quiet-wait'));
+  const updatePeak = createNumberTicker(document.getElementById('peak'));
+  let samples = [], index = 0, width = 0, height = 0, dpr = 1;
+  let positioned = false;
+  let playing = false, frame = 0, startTime = 0, startSample = 0;
+  const x = ms => 41 + (width - 60) * ms / end;
+  const y = jobs => 10 + (height - 34) * (1 - jobs / scale);
+  const inFault = ms => faults.some(fault => ms >= fault.from_ms && ms < fault.to_ms);
+
+  // Rasterize once per policy and size. Playback reveals the recorded field
+  // up to the cursor. The amount of texture above the baseline follows backlog.
+  function rasterize() {
+    if (!fieldCtx || width <= 60 || !samples.length) return;
+    const cell = 3;
+    field.width = Math.ceil((x(end) - x(0)) / cell);
+    field.height = Math.ceil((y(0) - y(scale)) / cell);
+    let sample = 0;
+    for (let column = 0; column < field.width; column++) {
+      const ms = (column + .5) / field.width * end;
+      while (sample + 1 < samples.length && samples[sample + 1].at_ms <= ms) sample++;
+      const jobs = outstanding(samples[sample]);
+      const surface = field.height * (1 - jobs / scale);
+      const fault = inFault(ms);
+      for (let row = 0; row < field.height; row++) {
+        const depth = (row - surface) / Math.max(1, field.height - surface);
+        const threshold = (BAYER[row % 4][column % 4] + .5) / 16;
+        if (depth >= 0 && ms <= samples.at(-1).at_ms) {
+          const contour = .20 * Math.cos(depth * 22 + column * .10);
+          if (threshold < .85 - .53 * depth + contour) {
+            fieldCtx.fillStyle = fault ? '#eca86d' : '#bdd698';
+            fieldCtx.fillRect(column, row, 1, 1);
+          }
+        } else if (fault && threshold < .12) {
+          fieldCtx.fillStyle = '#eca86d';
+          fieldCtx.fillRect(column, row, 1, 1);
+        }
+      }
     }
-    ctx.font='10px ui-monospace, monospace';ctx.fillStyle='#c0cbb9';ctx.textAlign='right';ctx.textBaseline='middle';
-    for(let i=0;i<=4;i++){
-      const at=y(i*step);
-      ctx.strokeStyle='#475447';ctx.lineWidth=1;
-      ctx.beginPath();ctx.moveTo(left,at);ctx.lineTo(left+width,at);ctx.stroke();
-      ctx.fillText(String(i*step),left-5,at);
+  }
+
+  function draw() {
+    if (!ctx || width <= 60 || !samples.length) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    const mark = x(samples[index].at_ms);
+    const left = x(0), top = y(scale), right = x(end), bottom = y(0);
+    ctx.lineWidth = 1;
+    ctx.font = '10px ui-monospace, monospace';
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#b3c3b5';
+    for (let jobs = 0; jobs <= scale; jobs += step) {
+      const at = y(jobs);
+      ctx.strokeStyle = '#41574b';
+      ctx.beginPath();
+      ctx.moveTo(left, at);
+      ctx.lineTo(right, at);
+      ctx.stroke();
+      ctx.fillText(formatCount.format(jobs), left - 6, at);
     }
-    ctx.textAlign='center';
-    for(let i=0;i<=4;i++){
-      ctx.fillText((end*i/4000).toFixed(1)+'s',x(end*i/4),top+height+14);
+    ctx.textAlign = 'center';
+    for (let i = 0; i <= 3; i++) {
+      const seconds = i * 2;
+      ctx.fillText(seconds + 's', x(seconds * 1000), bottom + 15);
     }
-    function trace(points,color){
-      let prev=null;
-      ctx.strokeStyle=color;ctx.lineWidth=1.7;ctx.beginPath();
-      for(const point of points){
-        if(point===null){prev=null;continue;}
-        const xpos=x(point.at_ms),ypos=y(outstanding(point));
-        if(prev===null)ctx.moveTo(xpos,ypos);
-        else {ctx.lineTo(xpos,y(outstanding(prev)));ctx.lineTo(xpos,ypos);}
-        prev=point;
+    if (field.width && field.height && fieldCtx) {
+      ctx.imageSmoothingEnabled = false;
+      ctx.globalAlpha = .23;
+      ctx.drawImage(field, left, top, right - left, bottom - top);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(left, top, mark - left, bottom - top);
+      ctx.clip();
+      ctx.globalAlpha = .94;
+      ctx.drawImage(field, left, top, right - left, bottom - top);
+      ctx.restore();
+      ctx.globalAlpha = 1;
+    }
+    const [before, after] = revealAt(samples, index);
+    for (const [points, color] of [[after, '#849680'], [before, '#e2ebcc']]) {
+      ctx.strokeStyle = color;
+      ctx.beginPath();
+      let previous = null;
+      for (const point of points) {
+        if (!point) continue;
+        const at = x(point.at_ms);
+        const value = y(outstanding(point));
+        if (previous) {
+          ctx.lineTo(at, y(outstanding(previous)));
+          ctx.lineTo(at, value);
+        } else {
+          ctx.moveTo(at, value);
+        }
+        previous = point;
       }
       ctx.stroke();
     }
-    const [before,after]=revealAt(samples,index);
-    trace(after,'#76876d');
-    trace(before,'#d0e59f');
-    const active=samples[index], mark=x(active.at_ms);
-    ctx.setLineDash([3,4]);ctx.strokeStyle='#e9eddb';ctx.lineWidth=1;
-    ctx.beginPath();ctx.moveTo(mark,top);ctx.lineTo(mark,top+height);ctx.stroke();ctx.setLineDash([]);
-    ctx.fillStyle='#d0e59f';ctx.beginPath();ctx.arc(mark,y(outstanding(active)),3.2,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle = inFault(samples[index].at_ms) ? '#f3b477' : '#dce9ca';
+    ctx.setLineDash([2, 3]);
+    ctx.beginPath();
+    ctx.moveTo(mark, top);
+    ctx.lineTo(mark, bottom);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = ctx.strokeStyle;
+    ctx.fillRect(mark - 3, y(outstanding(samples[index])) - 3, 6, 6);
   }
-  function closest(ms){
-    let best=0;
-    for(let i=1;i<samples.length;i++)if(Math.abs(samples[i].at_ms-ms)<Math.abs(samples[best].at_ms-ms))best=i;
+
+  function closest(ms) {
+    let best = 0;
+    for (let i = 1; i < samples.length; i++) {
+      if (Math.abs(samples[i].at_ms - ms) < Math.abs(samples[best].at_ms - ms)) best = i;
+    }
     return best;
   }
-  function show(next){
-    index=Math.min(samples.length-1,Math.max(0,next));
-    const selected=samples[index];
-    if(!selected)return;
-    slider.value=String(index);
-    const time=(selected.at_ms/1000).toFixed(2)+' s';
-    const jobs=outstanding(selected);
-    slider.setAttribute('aria-valuetext',time+', '+jobs+' outstanding jobs');
-    output.textContent=time+' · '+jobs;
-    let chapter=0;
-    for(let i=1;i<moments.length;i++)if(selected.at_ms>=moments[i])chapter=i;
-    for(const [i,button] of chapters.entries()){
-      if(i===chapter)button.setAttribute('aria-current','step');else button.removeAttribute('aria-current');
+
+  function show(next) {
+    index = Math.min(samples.length - 1, Math.max(0, next));
+    const selected = samples[index];
+    const time = formatTime(selected.at_ms);
+    const jobs = formatCount.format(outstanding(selected));
+    slider.value = String(index);
+    slider.setAttribute('aria-valuetext', time + ', ' + jobs + ' outstanding jobs');
+    output.textContent = time + ' · ' + jobs;
+    const chapter = moments.findLastIndex(moment => moment <= selected.at_ms);
+    for (const [i, button] of chapters.entries()) {
+      if (i === chapter) button.setAttribute('aria-current', 'step');
+      else button.removeAttribute('aria-current');
     }
     draw();
   }
-  function pause(){
-    playing=false;
+
+  function pause() {
+    playing = false;
     cancelAnimationFrame(frame);
-    play.textContent='▶ Play run';
-    play.setAttribute('aria-pressed','false');
+    play.textContent = '▶ Play run';
   }
-  function tick(now){
-    if(!playing)return;
-    const elapsed=startSample+now-startTime;
-    const next=closest(elapsed);
-    if(next!==index)show(next);
-    if(elapsed>=samples.at(-1).at_ms){pause();return;}
-    frame=requestAnimationFrame(tick);
-  }
-  function select(policy){
-    const replacing=samples.length>0;
-    pause();
-    for(const control of container.querySelectorAll('[data-policy]')){
-      control.setAttribute('aria-pressed',String(control.dataset.policy===policy));
-    }
-    const run=runByPolicy.get(policy);
-    const prior=samples[index]?.at_ms??scenario.measure_recovery_from_ms;
-    samples=run.samples;
-    slider.max=String(samples.length-1);
-    updateQuiet(run.tenants.find(t=>t.name==='quiet').fresh_queue_p95_ms);
-    updatePeak(run.sampled_peak_outstanding);
-    show(closest(prior));
-    if(replacing&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-      canvas.animate([{opacity:.58},{opacity:1}],{duration:240,easing:'cubic-bezier(.22,.61,.36,1)'});
-    }
-  }
-  for(const control of container.querySelectorAll('[data-policy]')){
-    control.addEventListener('click',()=>select(control.dataset.policy));
-  }
-  play.addEventListener('click',()=>{
-    if(playing){pause();return;}
-    if(index===samples.length-1)show(0);
-    playing=true;startTime=performance.now();startSample=samples[index].at_ms;
-    play.textContent='Ⅱ Pause';
-    play.setAttribute('aria-pressed','true');
-    frame=requestAnimationFrame(tick);
-  });
-  for(const [i,button] of chapters.entries()){
-    button.addEventListener('click',()=>{
+
+  function tick(now) {
+    if (!playing) return;
+    const elapsed = startSample + now - startTime;
+    const next = closest(elapsed);
+    if (next !== index) show(next);
+    if (elapsed >= samples.at(-1).at_ms) {
       pause();
-      const next=samples.findIndex(point=>point.at_ms>=moments[i]);
-      show(next<0?samples.length-1:next);
+      return;
+    }
+    frame = requestAnimationFrame(tick);
+  }
+
+  function start() {
+    if (!positioned || index === samples.length - 1) show(0);
+    positioned = true;
+    playing = true;
+    startTime = performance.now();
+    startSample = samples[index].at_ms;
+    play.textContent = 'Ⅱ Pause';
+    frame = requestAnimationFrame(tick);
+  }
+
+  function select(policy) {
+    if (playing) pause();
+    for (const control of policies) control.setAttribute('aria-pressed', String(control.dataset.policy === policy));
+    const prior = samples[index]?.at_ms ?? scenario.measure_recovery_from_ms;
+    const run = runByPolicy.get(policy);
+    samples = run.samples;
+    slider.max = String(samples.length - 1);
+    updateQuiet(run.tenants.find(tenant => tenant.name === 'quiet').fresh_queue_p95_ms);
+    updatePeak(run.sampled_peak_outstanding);
+    rasterize();
+    show(closest(prior));
+  }
+
+  for (const control of policies) control.addEventListener('click', () => select(control.dataset.policy));
+  play.addEventListener('click', () => playing ? pause() : start());
+  for (const [i, button] of chapters.entries()) {
+    button.toggleAttribute('data-fault', inFault(moments[i]));
+    button.addEventListener('click', () => {
+      positioned = true;
+      pause();
+      const next = samples.findIndex(point => point.at_ms >= moments[i]);
+      show(next < 0 ? samples.length - 1 : next);
     });
   }
-  document.querySelector('.hero-actions a[href="#demo"]')?.addEventListener('click',()=>{
-    pause();show(0);play.click();
+  heroPlay.addEventListener('click', () => {
+    pause();
+    show(0);
+    play.focus({preventScroll: true});
+    container.scrollIntoView({block: 'nearest'});
+    if (!reducedMotion.matches) start();
   });
-  document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)pause();});
-  slider.addEventListener('input',()=>{pause();show(Number(slider.value));});
-  function seekPointer(event){
-    const rect=canvas.getBoundingClientRect();
-    const {left,width}=box();
-    const next=closest((event.clientX-rect.left-left)*end/width);
-    if(next!==index)show(next);
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && playing) pause();
+  });
+  new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting && playing) pause();
+  }).observe(container);
+
+  slider.addEventListener('input', () => {
+    positioned = true;
+    pause();
+    show(Number(slider.value));
+  });
+  function seekPointer(event) {
+    const rect = canvas.getBoundingClientRect();
+    const next = closest((event.clientX - rect.left - x(0)) * end / (x(end) - x(0)));
+    if (next !== index) {
+      positioned = true;
+      show(next);
+    }
   }
-  canvas.addEventListener('pointermove',event=>{if(event.pointerType!=='touch'&&!playing)seekPointer(event);});
-  canvas.addEventListener('click',event=>{pause();seekPointer(event);});
-  new ResizeObserver(()=>{
-    const bounds=canvas.getBoundingClientRect();
-    chartWidth=bounds.width;chartHeight=bounds.height;
-    const dpr=Math.min(2,window.devicePixelRatio||1);
-    canvas.width=Math.round(chartWidth*dpr);
-    canvas.height=Math.round(chartHeight*dpr);
+  canvas.addEventListener('pointermove', event => {
+    if (event.pointerType === 'mouse' && !playing) seekPointer(event);
+  });
+  canvas.addEventListener('click', event => {
+    pause();
+    seekPointer(event);
+  });
+  new ResizeObserver(() => {
+    const bounds = canvas.getBoundingClientRect();
+    width = bounds.width;
+    height = bounds.height;
+    dpr = Math.min(2, devicePixelRatio || 1);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    rasterize();
     draw();
   }).observe(canvas);
+
   select('fair');
+  pause();
+  for (const control of [...chapters, ...policies, slider, play, heroPlay]) control.disabled = false;
 }
