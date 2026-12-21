@@ -1,0 +1,39 @@
+name: Publish workbench
+on:
+  push:
+    branches: [main]
+    paths: ['web/**', 'benchmarks/*-arm64.json', 'tests/workbench.test.mjs', 'scripts/build-web.sh', '.github/workflows/pages.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: queue-recovery-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify workbench models and recorded job ledger
+        run: node --test tests/workbench.test.mjs
+      - name: Build static workbench
+        run: ./scripts/build-web.sh
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy workbench
+        id: deployment
+        uses: actions/deploy-pages@v4

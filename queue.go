@@ -8,10 +8,11 @@ import (
 )
 
 type queue struct {
-	client *redis.Client
-	prefix string
-	fresh  []string
-	lanes  map[string]string
+	client        *redis.Client
+	prefix        string
+	fresh         []string
+	lanes         map[string]string
+	trackAttempts bool
 }
 
 func newQueue(client *redis.Client, id string, p policy, tenants []tenantConfig) queue {
@@ -28,6 +29,13 @@ func newQueue(client *redis.Client, id string, p policy, tenants []tenantConfig)
 		q.lanes[tenant.Name] = lane
 	}
 	return q
+}
+
+func (q queue) traceFlag() int {
+	if q.trackAttempts {
+		return 1
+	}
+	return 0
 }
 
 func (q queue) key(name string) string { return q.prefix + name }
@@ -65,7 +73,7 @@ type claim struct {
 
 var claimJob = redis.NewScript(redisClock + `
 local function fresh()
-  local count = #KEYS - 6
+  local count = #KEYS - 7
   if count == 1 then
     return redis.call('LPOP', KEYS[7])
   end
@@ -91,6 +99,9 @@ local attempt = redis.call('HINCRBY', KEYS[2], id, 1)
 redis.call('HSETNX', KEYS[3], id, now)
 redis.call('ZADD', KEYS[4], now + tonumber(ARGV[1]), id)
 redis.call('HINCRBY', KEYS[5], 'claimed', 1)
+if ARGV[3] == '1' then
+  redis.call('RPUSH', KEYS[#KEYS], table.concat({id, 'claimed', now, attempt, 0}, ':'))
+end
 return {id, tostring(attempt)}
 `)
 
@@ -100,7 +111,8 @@ func (q queue) claim(ctx context.Context, leaseMS int, retryTurn bool) (claim, e
 		preferred = 1
 	}
 	keys := append(q.keys("retry-ready", "attempts", "first", "leases", "counters", "cursor"), q.fresh...)
-	values, err := claimJob.Run(ctx, q.client, keys, leaseMS, preferred).StringSlice()
+	keys = append(keys, q.key("attempt-trace"))
+	values, err := claimJob.Run(ctx, q.client, keys, leaseMS, preferred, q.traceFlag()).StringSlice()
 	if err != nil {
 		return claim{}, err
 	}
@@ -121,12 +133,19 @@ if ARGV[5] == '1' then
   redis.call('HINCRBY', KEYS[6], 'client_timeouts', 1)
 end
 local delay = tonumber(ARGV[3])
+local event, due = 'acknowledged', 0
 if delay < 0 then
   redis.call('HSET', KEYS[3], ARGV[1], now)
 elseif tonumber(generation) >= tonumber(ARGV[4]) then
   redis.call('HSET', KEYS[4], ARGV[1], now)
+  event = 'dead-lettered'
 else
-  redis.call('ZADD', KEYS[5], now + delay, ARGV[1])
+  due = now + delay
+  redis.call('ZADD', KEYS[5], due, ARGV[1])
+  event = 'retry-scheduled'
+end
+if ARGV[6] == '1' then
+  redis.call('RPUSH', KEYS[7], table.concat({ARGV[1], event, now, generation, due}, ':'))
 end
 return 1
 `)
@@ -136,8 +155,8 @@ func (q queue) settle(ctx context.Context, job claim, delayMS int64, maxAttempts
 	if timeout {
 		timeoutFlag = 1
 	}
-	value, err := settleJob.Run(ctx, q.client, q.keys("leases", "attempts", "done", "dead", "delayed", "counters"),
-		job.ID, job.Attempt, delayMS, maxAttempts, timeoutFlag).Int()
+	value, err := settleJob.Run(ctx, q.client, q.keys("leases", "attempts", "done", "dead", "delayed", "counters", "attempt-trace"),
+		job.ID, job.Attempt, delayMS, maxAttempts, timeoutFlag, q.traceFlag()).Int()
 	return value == 1, err
 }
 
@@ -146,10 +165,16 @@ local now = now_ms()
 local expired = redis.call('ZRANGEBYSCORE', KEYS[1], '-inf', now, 'LIMIT', 0, 256)
 for _, id in ipairs(expired) do
   redis.call('ZREM', KEYS[1], id)
-  if tonumber(redis.call('HGET', KEYS[2], id)) >= tonumber(ARGV[1]) then
+  local attempt = tonumber(redis.call('HGET', KEYS[2], id))
+  local event = 'lease-expired'
+  if attempt >= tonumber(ARGV[1]) then
     redis.call('HSET', KEYS[3], id, now)
+    event = 'expired-to-dead-letter'
   else
     redis.call('ZADD', KEYS[4], now, id)
+  end
+  if ARGV[3] == '1' then
+    redis.call('RPUSH', KEYS[7], table.concat({id, event, now, attempt, 0}, ':'))
   end
 end
 if #expired > 0 then
@@ -172,7 +197,7 @@ func (q queue) advance(ctx context.Context, p policy, maxAttempts int) error {
 		batch = 256
 	}
 	return advanceQueue.Run(ctx, q.client, []string{q.key("leases"), q.key("attempts"), q.key("dead"),
-		q.key("delayed"), destination, q.key("counters")}, maxAttempts, batch).Err()
+		q.key("delayed"), destination, q.key("counters"), q.key("attempt-trace")}, maxAttempts, batch, q.traceFlag()).Err()
 }
 
 // A receipt and its application effect are committed in the same Redis script.
@@ -189,7 +214,7 @@ func (q queue) apply(ctx context.Context, id string) (int, error) {
 
 func (q queue) clear(ctx context.Context) error {
 	keys := append(q.keys("retry-ready", "delayed", "leases", "accepted", "attempts", "first",
-		"done", "dead", "receipts", "effects", "counters", "cursor"), q.fresh...)
+		"done", "dead", "receipts", "effects", "counters", "cursor", "attempt-trace"), q.fresh...)
 	return q.client.Unlink(ctx, keys...).Err()
 }
 

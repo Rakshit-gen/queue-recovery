@@ -129,13 +129,14 @@ type event struct {
 	Job  *int   `json:"job_id,omitempty"`
 }
 
-func runTrial(parent context.Context, client *redis.Client, redisURL string, cfg scenario, p policy, seed uint64) (trialResult, error) {
+func runTrial(parent context.Context, client *redis.Client, redisURL string, cfg scenario, p policy, seed uint64, includeJobs bool) (trialResult, error) {
 	var idBytes [12]byte
 	if _, err := rand.Read(idBytes[:]); err != nil {
 		return trialResult{}, err
 	}
 	id := hex.EncodeToString(idBytes[:])
 	q := newQueue(client, id, p, cfg.Tenants)
+	q.trackAttempts = includeJobs
 	defer func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 		defer cancel()
@@ -170,7 +171,7 @@ func runTrial(parent context.Context, client *redis.Client, redisURL string, cfg
 			size++
 		}
 		spec := workerSpec{RedisURL: redisURL, TrialID: id, Receiver: "http://" + listener.Addr().String(),
-			Group: group, Count: size, Policy: p, Seed: seed, Config: cfg}
+			Group: group, Count: size, Policy: p, Seed: seed, Config: cfg, TrackAttempts: includeJobs}
 		child, err := startProcess(workerCtx, spec)
 		if err == nil {
 			children[group] = child
@@ -301,6 +302,16 @@ loop:
 		return trialResult{}, errors.New("trial did not accept any jobs")
 	}
 	result := summarize(cfg, p, seed, jobs, start, snapshot)
+	if includeJobs {
+		result.Jobs = collectJobOutcomes(jobs, start, snapshot)
+		trace, err := q.client.LRange(verifyCtx, q.key("attempt-trace"), 0, -1).Result()
+		if err != nil {
+			return trialResult{}, err
+		}
+		if err := attachJobTrace(result.Jobs, start, trace); err != nil {
+			return trialResult{}, err
+		}
+	}
 	result.Samples, result.Events = samples, events
 	result.ReceiverRequests = fixture.requests.Load()
 	result.FaultResponses = fixture.faultResponses.Load()

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"slices"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -16,6 +17,78 @@ type tenantResult struct {
 	FreshWaitP95MS *int64 `json:"fresh_queue_p95_ms"`
 	DeliveryP95MS  *int64 `json:"delivery_p95_ms"`
 	DeliveryP99MS  *int64 `json:"delivery_p99_ms"`
+}
+
+type jobAttemptEvent struct {
+	Kind    string `json:"kind"`
+	AtMS    int64  `json:"at_ms"`
+	Attempt int64  `json:"attempt"`
+	DueMS   *int64 `json:"due_ms,omitempty"`
+}
+
+type jobOutcome struct {
+	Trace        []jobAttemptEvent `json:"attempt_trace,omitempty"`
+	ID           int               `json:"id"`
+	Tenant       string            `json:"tenant"`
+	State        string            `json:"state"`
+	Attempts     int64             `json:"attempts"`
+	Effects      int64             `json:"effects"`
+	OfferedMS    int64             `json:"offered_ms"`
+	AcceptedMS   *int64            `json:"accepted_ms,omitempty"`
+	FirstClaimMS *int64            `json:"first_claim_ms,omitempty"`
+	TerminalMS   *int64            `json:"terminal_ms,omitempty"`
+}
+
+func attachJobTrace(jobs []jobOutcome, start time.Time, trace []string) error {
+	for _, line := range trace {
+		fields := strings.Split(line, ":")
+		if len(fields) != 5 {
+			return fmt.Errorf("invalid job trace entry %q", line)
+		}
+		id, err := strconv.Atoi(fields[0])
+		at, atErr := strconv.ParseInt(fields[2], 10, 64)
+		attempt, attemptErr := strconv.ParseInt(fields[3], 10, 64)
+		due, dueErr := strconv.ParseInt(fields[4], 10, 64)
+		if err != nil || atErr != nil || attemptErr != nil || dueErr != nil || id < 0 || id >= len(jobs) || attempt < 1 {
+			return fmt.Errorf("invalid job trace entry %q", line)
+		}
+		event := jobAttemptEvent{Kind: fields[1], AtMS: at - start.UnixMilli(), Attempt: attempt}
+		if due > 0 {
+			relative := due - start.UnixMilli()
+			event.DueMS = &relative
+		}
+		jobs[id].Trace = append(jobs[id].Trace, event)
+	}
+	return nil
+}
+
+func collectJobOutcomes(jobs []offeredJob, start time.Time, snapshot queueSnapshot) []jobOutcome {
+	outcomes := make([]jobOutcome, 0, len(jobs))
+	at := func(timestamp string) *int64 {
+		if stamp := integer(timestamp); stamp != 0 {
+			relative := stamp - start.UnixMilli()
+			return &relative
+		}
+		return nil
+	}
+	for id, job := range jobs {
+		key := strconv.Itoa(id)
+		row := jobOutcome{ID: id, Tenant: job.Tenant, State: "missing", OfferedMS: job.At.Milliseconds(),
+			AcceptedMS: at(snapshot.accepted[key]), FirstClaimMS: at(snapshot.first[key]),
+			Attempts: integer(snapshot.attempts[key]), Effects: integer(snapshot.effects[key])}
+		switch {
+		case snapshot.done[key] != "":
+			row.State = "completed"
+			row.TerminalMS = at(snapshot.done[key])
+		case snapshot.dead[key] != "":
+			row.State = "dead"
+			row.TerminalMS = at(snapshot.dead[key])
+		case snapshot.pending[key] > 0:
+			row.State = "pending"
+		}
+		outcomes = append(outcomes, row)
+	}
+	return outcomes
 }
 
 type trialResult struct {
@@ -46,6 +119,7 @@ type trialResult struct {
 	GateFailures       []string       `json:"gate_failures"`
 	Samples            []sample       `json:"samples"`
 	Events             []event        `json:"events"`
+	Jobs               []jobOutcome   `json:"job_ledger,omitempty"`
 }
 
 func quantile(samples []int64, p int) *int64 {

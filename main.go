@@ -38,6 +38,7 @@ func run(ctx context.Context, args []string) error {
 		fmt.Fprintln(flags.Output(), "       queue-recovery engines -help")
 		fmt.Fprintln(flags.Output(), "       queue-recovery external -help")
 		fmt.Fprintln(flags.Output(), "       queue-recovery failover -help")
+		fmt.Fprintln(flags.Output(), "       queue-recovery web -help")
 		flags.PrintDefaults()
 	}
 	redisURL := flags.String("redis", "redis://127.0.0.1:6379/0", "Redis connection URL")
@@ -50,6 +51,7 @@ func run(ctx context.Context, args []string) error {
 	drainLimit := flags.Int("drain-limit-ms", -1, "override pre-restore backlog drain limit")
 	quietLimit := flags.Int("quiet-limit-ms", -1, "override quiet tenant p95 limit")
 	enforce := flags.Bool("enforce", false, "exit nonzero if a selected trial misses a gate")
+	jobLedger := flags.Bool("job-ledger", false, "include job-level evidence in JSON output")
 	output := flags.String("json", "", "write scenario definitions and trial results")
 	html := flags.String("html", "", "write a standalone interactive report")
 	fromJSON := flags.String("from-json", "", "render a saved schema-v2 report without connecting to Redis")
@@ -137,7 +139,7 @@ func run(ctx context.Context, args []string) error {
 		return fmt.Errorf("connect to Redis: %w", err)
 	}
 
-	trialErr := runMatrix(ctx, client, *redisURL, selected, *trials, *seed, *enforce, &report)
+	trialErr := runMatrix(ctx, client, *redisURL, selected, *trials, *seed, *enforce, *jobLedger, &report)
 	if len(report.Trials) == 0 {
 		return trialErr
 	}
@@ -157,7 +159,7 @@ func run(ctx context.Context, args []string) error {
 }
 
 func runMatrix(ctx context.Context, client *redis.Client, redisURL string, selected []policy,
-	trials int, seed uint64, enforce bool, report *benchmarkReport) error {
+	trials int, seed uint64, enforce, includeJobs bool, report *benchmarkReport) error {
 	failedInvariant, failedGate := false, false
 	for _, cfg := range report.Scenarios {
 		for i := range trials {
@@ -165,7 +167,7 @@ func runMatrix(ctx context.Context, client *redis.Client, redisURL string, selec
 				p := selected[(i+j)%len(selected)]
 				trialSeed := seed + uint64(i)
 				fmt.Fprintf(os.Stderr, "Running %s / %s with seed %d\n", cfg.Name, p, trialSeed)
-				result, err := runTrial(ctx, client, redisURL, cfg, p, trialSeed)
+				result, err := runTrial(ctx, client, redisURL, cfg, p, trialSeed, includeJobs)
 				if err != nil {
 					err = fmt.Errorf("%s / %s seed %d: %w", cfg.Name, p, trialSeed, err)
 					report.Aborted = err.Error()
@@ -265,6 +267,8 @@ func main() {
 		err = runExternal(ctx, os.Args[2:])
 	} else if len(os.Args) > 1 && os.Args[1] == "failover" {
 		err = runFailover(ctx, os.Args[2:])
+	} else if len(os.Args) > 1 && os.Args[1] == "web" {
+		err = runWeb(ctx, os.Args[2:])
 	} else if len(os.Args) == 2 && os.Args[1] == "__engine_worker" {
 		err = runEngineWorker(ctx, os.Stdin)
 	} else {

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#191e1a">
+<meta name="description" content="Inspect real queue recovery runs, dead letters, worker crashes and JetStream failover.">
+<title>Queue Recovery</title>
+<link rel="stylesheet" href="./styles.css">
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<a href="#workspace" class="skip">Skip to workspace</a>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a href="#overview" class="brand"><span class="logomark" aria-hidden="true"><i></i><i></i><i></i></span><span>Queue Recovery</span></a>
+    <nav aria-label="Workspace">
+      <a href="#overview" data-view="overview"><span class="nav-icon icon-overview" aria-hidden="true"></span>Overview</a>
+      <a href="#jobs" data-view="jobs"><span class="nav-icon icon-jobs" aria-hidden="true"></span>Jobs</a>
+      <a href="#dead" data-view="dead"><span class="nav-icon icon-dead" aria-hidden="true"></span>Dead letters <span class="nav-count" id="dead-count"></span></a>
+      <a href="#retry" data-view="retry"><span class="nav-icon icon-retry" aria-hidden="true">↻</span>Retry lab</a>
+      <a href="#evidence" data-view="evidence"><span class="nav-icon icon-evidence" aria-hidden="true"></span>Benchmark evidence</a>
+    </nav>
+    <div class="sidebar-footer">
+      <p><span class="archive-dot" aria-hidden="true"></span> Recorded data</p>
+      <a href="https://github.com/Rakshit-gen/queue-recovery">Source on GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+  </aside>
+  <main id="workspace" tabindex="-1">
+    <div class="topbar">
+      <div class="breadcrumb"><span>Workbench</span><span aria-hidden="true">/</span><strong id="crumb">Overview</strong></div>
+      <div class="top-actions">
+        <span id="dataset-label">Bundled recordings</span>
+        <button type="button" class="button button-small" id="import-button">Import report</button>
+        <input type="file" id="import-file" accept=".json,application/json" hidden>
+      </div>
+    </div>
+    <div id="notice" role="status" class="notice" hidden></div>
+    <div id="view" class="workspace-view"><p class="loading" role="status">Loading recovery runs…</p></div>
+    <noscript><p class="loading">JavaScript is required for the workbench. <a href="https://github.com/Rakshit-gen/queue-recovery/tree/main/benchmarks">Read the benchmark reports</a>.</p></noscript>
+  </main>
+</div>
+</body>
+</html>

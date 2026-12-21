@@ -6,6 +6,16 @@ Queue Recovery runs a real Redis-backed webhook queue against a local HTTP recei
 
 The harness is distributed as a single Go binary. Crash probes start real worker processes, kill one with SIGKILL, and verify that a surviving session reclaims its jobs.
 
+## Open the workbench
+
+[Open the hosted workbench](https://rakshit-gen.github.io/queue-recovery/) or run the same interface from the release binary.
+
+```sh
+go run . web
+```
+
+The workbench contains recovery timelines, queue monitoring, a job inspector, dead-letter selection, a retry simulator, and broker benchmark evidence. It can import a saved report locally. To produce a report with per-job attempt events, run `./scripts/run-local.sh -policy fair -job-ledger -json run.json`. See the [design and interaction notes](docs/frontend-design.md).
+
 ## Reproduce the missing-effect failure
 
 On a machine with Go, Redis and PostgreSQL installed, run:

@@ -34,14 +34,15 @@ const (
 var policies = []policy{fixed, budgetedFIFO, budgeted, fair}
 
 type workerSpec struct {
-	RedisURL string
-	TrialID  string
-	Receiver string
-	Group    int
-	Count    int
-	Policy   policy
-	Seed     uint64
-	Config   scenario
+	RedisURL      string
+	TrialID       string
+	Receiver      string
+	Group         int
+	Count         int
+	Policy        policy
+	Seed          uint64
+	Config        scenario
+	TrackAttempts bool
 }
 
 func openRedis(url string) (*redis.Client, error) {
@@ -94,6 +95,7 @@ func runWorker(ctx context.Context, input io.Reader) error {
 	}
 
 	q := newQueue(client, spec.TrialID, spec.Policy, spec.Config.Tenants)
+	q.trackAttempts = spec.TrackAttempts
 	transport := &http.Transport{MaxIdleConnsPerHost: spec.Count}
 	defer transport.CloseIdleConnections()
 	httpClient := &http.Client{
