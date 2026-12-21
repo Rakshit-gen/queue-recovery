@@ -12,20 +12,17 @@
 <body>
 <a href="#workspace" class="skip">Skip to workspace</a>
 <div class="app-shell">
-  <aside class="sidebar">
+  <header class="workbench-header">
     <a href="./" class="brand" aria-label="Queue Recovery home"><span class="logomark" aria-hidden="true"><i></i><i></i><i></i></span><span>Queue Recovery</span></a>
     <nav aria-label="Workspace">
-      <a href="#overview" data-view="overview"><span class="nav-icon icon-overview" aria-hidden="true"></span>Overview</a>
-      <a href="#jobs" data-view="jobs"><span class="nav-icon icon-jobs" aria-hidden="true"></span>Jobs</a>
-      <a href="#dead" data-view="dead"><span class="nav-icon icon-dead" aria-hidden="true"></span>Dead letters <span class="nav-count" id="dead-count"></span></a>
-      <a href="#retry" data-view="retry"><span class="nav-icon icon-retry" aria-hidden="true">↻</span>Retry lab</a>
-      <a href="#evidence" data-view="evidence"><span class="nav-icon icon-evidence" aria-hidden="true"></span>Benchmark evidence</a>
+      <a href="#overview" data-view="overview">Overview</a>
+      <a href="#jobs" data-view="jobs">Jobs</a>
+      <a href="#dead" data-view="dead">Dead letters <span class="nav-count" id="dead-count"></span></a>
+      <a href="#retry" data-view="retry">Retry lab</a>
+      <a href="#evidence" data-view="evidence">Benchmarks</a>
     </nav>
-    <div class="sidebar-footer">
-      <p><span class="archive-dot" aria-hidden="true"></span> Recorded data</p>
-      <a href="https://github.com/Rakshit-gen/queue-recovery">Source on GitHub <span aria-hidden="true">↗</span></a>
-    </div>
-  </aside>
+    <a class="home-link" href="./">Home <span aria-hidden="true">↗</span></a>
+  </header>
   <main id="workspace" tabindex="-1">
     <div class="topbar">
       <div class="breadcrumb"><span>Workbench</span><span aria-hidden="true">/</span><strong id="crumb">Overview</strong></div>

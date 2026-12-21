@@ -23,3 +23,12 @@ The timeline presents sampled counters in discrete steps. The user can hover, sc
 The retry lab runs an open-loop dispatch cap and capped exponential backoff against the selected IDs in memory. It has healthy, transient, and persistent receiver outcomes. It does not change a recorded job or send broker commands.
 
 The workbench ships with system fonts and no third-party client dependency. Motion is disabled for view transitions when reduced motion is requested. Chart playback stays explicit, and range and series controls retain keyboard access.
+
+
+## Landing artwork
+
+`web/media/recovery-coast.webp` was created with the built-in ImageGen tool and encoded as WebP. The workbench uses horizontal navigation and the landing demo supports playback and event jumps from real sample timestamps.
+
+Image prompt:
+
+> Use case: photorealistic-natural. Asset type: editorial web hero photograph. A refined drone photograph directly overhead of pale turquoise Pacific water curling in towards sandy terracotta sandstone on a remote coast. Wide landscape 3:2 composition. Rock is on the right-hand third and upper edge, ocean fills the left and center with two elegant fine white foam lines that split around a small flat sandstone outcrop and meet again downstream. Warm dawn light on rock, rich mineral texture, deep almost forest-green teal in the offshore water, soft water movement, sophisticated travel or architecture magazine photography. Full bleed, realistic, striking from a distance, restful color, no people, no text, no built structures, no graphics, no gradient overlays.

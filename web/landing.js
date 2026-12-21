@@ -56,6 +56,10 @@ async function initializeTrace(){
   const ctx=canvas.getContext('2d');
   const slider=document.getElementById('trace-time');
   const output=document.getElementById('trace-sample');
+  const play=document.getElementById('trace-play');
+  const chapters=[...document.querySelectorAll('[data-chapter]')];
+  const moments=[0,scenario.receiver_faults?.[0]?.from_ms??0,scenario.measure_recovery_from_ms];
+  let playing=false, frame=0, startTime=0, startSample=0;
   const updateQuiet=createNumberTicker(document.getElementById('quiet-wait'));
   const updatePeak=createNumberTicker(document.getElementById('peak'));
   let samples=[],index=0,chartWidth=0,chartHeight=0;
@@ -118,9 +122,30 @@ async function initializeTrace(){
     const jobs=outstanding(selected);
     slider.setAttribute('aria-valuetext',time+', '+jobs+' outstanding jobs');
     output.textContent=time+' · '+jobs;
+    let chapter=0;
+    for(let i=1;i<moments.length;i++)if(selected.at_ms>=moments[i])chapter=i;
+    for(const [i,button] of chapters.entries()){
+      if(i===chapter)button.setAttribute('aria-current','step');else button.removeAttribute('aria-current');
+    }
     draw();
   }
+  function pause(){
+    playing=false;
+    cancelAnimationFrame(frame);
+    play.textContent='▶ Play run';
+    play.setAttribute('aria-pressed','false');
+  }
+  function tick(now){
+    if(!playing)return;
+    const elapsed=startSample+now-startTime;
+    const next=closest(elapsed);
+    if(next!==index)show(next);
+    if(elapsed>=samples.at(-1).at_ms){pause();return;}
+    frame=requestAnimationFrame(tick);
+  }
   function select(policy){
+    const replacing=samples.length>0;
+    pause();
     for(const control of container.querySelectorAll('[data-policy]')){
       control.setAttribute('aria-pressed',String(control.dataset.policy===policy));
     }
@@ -131,19 +156,41 @@ async function initializeTrace(){
     updateQuiet(run.tenants.find(t=>t.name==='quiet').fresh_queue_p95_ms);
     updatePeak(run.sampled_peak_outstanding);
     show(closest(prior));
+    if(replacing&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      canvas.animate([{opacity:.58},{opacity:1}],{duration:240,easing:'cubic-bezier(.22,.61,.36,1)'});
+    }
   }
   for(const control of container.querySelectorAll('[data-policy]')){
     control.addEventListener('click',()=>select(control.dataset.policy));
   }
-  slider.addEventListener('input',()=>show(Number(slider.value)));
+  play.addEventListener('click',()=>{
+    if(playing){pause();return;}
+    if(index===samples.length-1)show(0);
+    playing=true;startTime=performance.now();startSample=samples[index].at_ms;
+    play.textContent='Ⅱ Pause';
+    play.setAttribute('aria-pressed','true');
+    frame=requestAnimationFrame(tick);
+  });
+  for(const [i,button] of chapters.entries()){
+    button.addEventListener('click',()=>{
+      pause();
+      const next=samples.findIndex(point=>point.at_ms>=moments[i]);
+      show(next<0?samples.length-1:next);
+    });
+  }
+  document.querySelector('.hero-actions a[href="#demo"]')?.addEventListener('click',()=>{
+    pause();show(0);play.click();
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)pause();});
+  slider.addEventListener('input',()=>{pause();show(Number(slider.value));});
   function seekPointer(event){
     const rect=canvas.getBoundingClientRect();
     const {left,width}=box();
     const next=closest((event.clientX-rect.left-left)*end/width);
     if(next!==index)show(next);
   }
-  canvas.addEventListener('pointermove',event=>{if(event.pointerType!=='touch')seekPointer(event);});
-  canvas.addEventListener('click',seekPointer);
+  canvas.addEventListener('pointermove',event=>{if(event.pointerType!=='touch'&&!playing)seekPointer(event);});
+  canvas.addEventListener('click',event=>{pause();seekPointer(event);});
   new ResizeObserver(()=>{
     const bounds=canvas.getBoundingClientRect();
     chartWidth=bounds.width;chartHeight=bounds.height;
