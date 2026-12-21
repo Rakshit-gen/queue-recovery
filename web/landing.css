@@ -221,3 +221,16 @@ h1 em { color: #38604c; }
 .frame-comparison dt[data-alternate]::before { border-top: 2px dashed #a6d6e6; }
 .frame-comparison dd { margin: 0; color: var(--cream); font-variant-numeric: tabular-nums; }
 @media (max-width: 540px) { .replay-tools, .frame-comparison { margin-inline: 9px; } }
+
+.trace-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0 17px; justify-content: end; }
+.trace-actions a { display: inline-flex; align-items: center; min-height: 44px; gap: 4px; }
+.trace-actions a:hover, .trace-actions button:hover { color: var(--cream); }
+.seed-evidence { grid-column: 2; }
+.seed-table { border-collapse: collapse; width: 100%; margin-block: 10px 13px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.seed-table th, .seed-table td { text-align: left; padding: 8px 4px; border-bottom: 1px solid #c7cbbd; }
+@media (max-width: 900px) { .seed-evidence { grid-column: auto; } }
+@media (max-width: 540px) {
+  .trace-actions { display: grid; justify-items: end; }
+  .trace-actions a, .trace-actions button { min-height: 38px; }
+}
+.case-links { display:flex; flex-wrap:wrap; gap:8px 20px; }

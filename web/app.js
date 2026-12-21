@@ -1,13 +1,13 @@
 import {createChart} from './chart.js';
-import {label,count,millis,textTime,status,median,sum,validateReport,simulateRetry} from './model.js';
+import {label,count,millis,textTime,status,median,sum,validateReport,simulateRetry,summarizeRetry,workbenchRoute,parseWorkbenchRoute,selectRecordedRun,buildCrashCase} from './model.js';
 
 const by=id=>document.getElementById(id);
 const view=by('view');
-const names={overview:'Overview',jobs:'Jobs',dead:'Dead letters',retry:'Retry lab',evidence:'Benchmark evidence'};
-const state={route:'overview',scenario:'noisy-tenant',policy:'fair',seed:'42',jobScenario:'retry-exhaustion',
-  detail:null,chosen:new Set(),query:'',tenant:'all',page:0,evidence:'engines',evidenceRound:'all',
+const names={overview:'Overview',jobs:'Jobs',dead:'Dead letters',retry:'Retry lab',case:'Follow one job',evidence:'Benchmark evidence'};
+const state={route:'overview',scenario:'noisy-tenant',policy:'fair',seed:'42',jobScenario:'retry-exhaustion',jobPolicy:null,jobSeed:null,
+  overviewAt:null,caseStep:0,detail:null,chosen:new Set(),query:'',tenant:'all',page:0,evidence:'engines',evidenceRound:'all',
   probe:'handoff',rate:300,condition:'steady-load',retry:{rate:12,backoff:250,ceiling:3,dependency:'transient'},planned:false};
-let source,ledger,engines,external,failover,chart;
+let source,ledger,crashCase,engines,external,failover,chart;
 let datasetName='Bundled recordings';
 
 function node(tag,text,cls,attrs){
@@ -107,18 +107,42 @@ function setRoute(route){
   location.hash=route;
 }
 function restoreRoute(){
-  const name=location.hash.slice(1);
-  state.route=Object.hasOwn(names,name)?name:'overview';
+  const {view: route, params}=parseWorkbenchRoute(location.hash);
+  state.route=Object.hasOwn(names,route)?route:'overview';
+  say('');
+  if(state.route==='overview'){
+    state.overviewAt=null;
+    if(params.has('scenario')&&source){
+      const run=selectRecordedRun(source,params);
+      if(run){
+        state.scenario=run.scenario;state.policy=run.policy;state.seed=String(run.seed);
+        const time=params.get('at');
+        const at=/^\d+$/.test(time??'')?Number(time):NaN;
+        if(Number.isSafeInteger(at))state.overviewAt=at;
+        say('');
+      }else say('The linked recording is unavailable in this dataset.');
+    }
+  }else if(state.route==='case'){
+    const step=Number(params.get('step'));
+    state.caseStep=Number.isSafeInteger(step)&&step>=0&&step<(crashCase?.steps.length??0)?step:0;
+  }else if(state.route==='jobs'&&params.has('scenario')&&ledger){
+    const run=selectRecordedRun(ledger,params);
+    const at=run?.job_ledger?.findIndex(job=>String(job.id)===params.get('job'))??-1;
+    if(at>=0){
+      state.jobScenario=run.scenario;state.jobPolicy=run.policy;state.jobSeed=run.seed;state.detail=run.job_ledger[at].id;
+      state.tenant='all';state.query='';state.page=Math.floor(at/15);state.chosen.clear();
+      say('');
+    }else say('The linked job is unavailable in this dataset.');
+  }
   render();
 }
 function findDefaultRun(rows,value,key) {
   return rows.some(row=>String(row[key])===String(value)) ? value : rows[0]?.[key];
 }
 function jobRun(){
-  if(ledger?.trials?.length){
-    return ledger.trials.find(r=>r.scenario===state.jobScenario&&Array.isArray(r.job_ledger))||
-      ledger.trials.find(r=>Array.isArray(r.job_ledger));
-  }
+  const runs=ledger?.trials?.filter(run=>Array.isArray(run.job_ledger))??[];
+  const matching=runs.filter(run=>run.scenario===state.jobScenario);
+  return matching.find(run=>run.policy===state.jobPolicy&&run.seed===state.jobSeed)??matching[0]??runs[0];
 }
 function availableJobs(){return jobRun()?.job_ledger??[];}
 
@@ -134,12 +158,13 @@ function render(focusID){
     if(a.dataset.view===state.route)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   }
   by('crumb').textContent=names[state.route];
-  by('dataset-label').textContent=datasetName;
+  by('dataset-label').textContent=state.route==='case'?'Bundled recording':datasetName;
   const dead=availableJobs().filter(job=>job.state==='dead').length;
   by('dead-count').textContent=dead?count(dead):'';
   if(state.route==='overview')renderOverview();
   else if(state.route==='jobs'||state.route==='dead')renderJobs(state.route==='dead');
   else if(state.route==='retry')renderRetry();
+  else if(state.route==='case')renderCase();
   else renderEvidence();
   if(focusID)by(focusID)?.focus({preventScroll:true});
 }
@@ -154,9 +179,9 @@ function renderOverview(){
   state.seed=String(findDefaultRun(runs,state.seed,'seed'));
   const trial=runs.find(r=>String(r.seed)===state.seed);
   const cfg=source.scenarios.find(r=>r.name===trial.scenario);
-  choice(form,'overview-scenario','Scenario',unique(all.map(r=>r.scenario)),state.scenario,v=>state.scenario=v);
-  choice(form,'overview-policy','Policy',unique(scenarios.map(r=>r.policy)),state.policy,v=>state.policy=v);
-  choice(form,'overview-seed','Seed',unique(runs.map(r=>r.seed)).sort(sorting),state.seed,v=>state.seed=v);
+  choice(form,'overview-scenario','Scenario',unique(all.map(r=>r.scenario)),state.scenario,v=>{state.scenario=v;state.overviewAt=null;});
+  choice(form,'overview-policy','Policy',unique(scenarios.map(r=>r.policy)),state.policy,v=>{state.policy=v;state.overviewAt=null;});
+  choice(form,'overview-seed','Seed',unique(runs.map(r=>r.seed)).sort(sorting),state.seed,v=>{state.seed=v;state.overviewAt=null;});
   metrics(view,[
     ['Accepted jobs',count(trial.accepted)],['Peak outstanding',count(trial.sampled_peak_outstanding)],
     ['Backlog drain',millis(trial.pre_restore_terminal_drain_ms)],['Dead lettered',count(trial.dead_lettered),trial.dead_lettered>0],
@@ -164,7 +189,8 @@ function renderOverview(){
   const split=add(view,'div',null,'split');
   const chartBox=add(split,'section',null,'chart',{'aria-label':'Recovery timeline chart'});
   const chartHead=add(chartBox,'header',null,'panel-title');
-  add(chartHead,'h2','Recovery timeline');add(chartHead,'small','100 ms samples');
+  add(chartHead,'h2','Recovery timeline');
+  add(chartHead,'small',count(trial.samples.length)+' recorded samples');
   const chartTools=add(chartBox,'div',null,'chart-tools');
   const series=add(chartTools,'div',null,'series',{'aria-label':'Displayed series'});
   for(const [key,display] of [['outstanding','Outstanding'],['retries','Delayed retries'],['done','Completed'],['leases','Leases']]){
@@ -221,9 +247,14 @@ function renderOverview(){
     eventList.forEach(([time],i)=>{if(Math.abs(time-now)<distance){distance=Math.abs(time-now);active=i;}});
     eventButtons.forEach((b,i)=>{if(i===active)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});
   }});
+  if(state.overviewAt!=null)chart.seekMS(state.overviewAt);
   const [tenants,tenantsHead]=panel(view,'Tenant outcomes','subpanel');
-  tenantsHead.append(button('Inspect job ledger',()=>{
-    if(ledger?.trials?.some(r=>r.scenario===trial.scenario&&Array.isArray(r.job_ledger)))state.jobScenario=trial.scenario;
+  if(crashCase)tenantsHead.append(link('Follow one job','#case','button button-small'));
+  const exactLedger=ledger?.trials?.some(r=>r.scenario===trial.scenario&&r.policy===trial.policy&&r.seed===trial.seed&&Array.isArray(r.job_ledger));
+  tenantsHead.append(button(exactLedger?'Inspect job ledger':'Browse recorded jobs',()=>{
+    if(exactLedger){
+      state.jobScenario=trial.scenario;state.jobPolicy=trial.policy;state.jobSeed=trial.seed;
+    }
     state.detail=null;state.query='';state.tenant='all';state.page=0;setRoute('jobs');
   },'button button-small'));
   table(tenants,['Tenant',['Offered',true],['Completed',true],['Dead letters',true],['Fresh queue p95',true],['Delivery p95',true]],
@@ -236,11 +267,11 @@ function renderJobs(deadOnly){
   if(!run){
     add(view,'p','This report has no job ledger. Generate a JSON report with --job-ledger and import it here.','empty');return;
   }
-  state.jobScenario=run.scenario;
+  state.jobScenario=run.scenario;state.jobPolicy=run.policy;state.jobSeed=run.seed;
   const form=add(top,'div',null,'filters');
   const choices=unique(ledger.trials.filter(r=>Array.isArray(r.job_ledger)).map(r=>r.scenario));
   choice(form,'job-scenario','Recorded scenario',choices,state.jobScenario,v=>{
-    state.jobScenario=v;state.detail=null;state.chosen.clear();state.page=0;state.tenant='all';state.query='';
+    state.jobScenario=v;state.jobPolicy=null;state.jobSeed=null;state.detail=null;state.chosen.clear();state.page=0;state.tenant='all';state.query='';
   });
   const outcomes=run.job_ledger;
   const scoped=deadOnly?outcomes.filter(job=>job.state==='dead'):outcomes;
@@ -340,6 +371,81 @@ function renderInspector(target,job,run){
     state.chosen=new Set([job.id]);state.planned=false;setRoute('retry');
   },'button button-primary'));
 }
+function renderCase(){
+  const top=heading('Follow one job','A recorded worker crash between applying an effect and acknowledging delivery.');
+  if(!crashCase){
+    add(view,'p','The bundled worker-crash trace is unavailable.','empty');
+    return;
+  }
+  const {run,job,steps}=crashCase;
+  const actions=add(top,'div',null,'case-actions');
+  const fields={scenario:run.scenario,policy:run.policy,seed:run.seed};
+  if(datasetName==='Bundled recordings'){
+    actions.append(link('Inspect job '+jobName(job.id),workbenchRoute('jobs',{...fields,job:job.id}),'button button-small'));
+  }
+  actions.append(link('Raw job ledger',reportBase+'benchmarks/jobs-arm64.json','button button-small'));
+  metrics(view,[
+    ['Job',jobName(job.id)],['Delivery attempts',count(job.attempts)],['Applied effects',count(job.effects)],
+    ['Final state',status[job.state]],
+  ]);
+  const split=add(view,'div',null,'split case-layout');
+  const [timeline]=panel(split,'Recorded events');
+  const list=add(timeline,'ol',null,'case-events');
+  const [frame]=panel(split,'Selected event');
+  frame.tabIndex=-1;
+  frame.setAttribute('aria-label','Selected event');
+  const body=add(frame,'div',null,'panel-body case-frame');
+  const title=add(body,'h3');
+  const timestamp=add(body,'p',null,'hint');
+  const explanation=add(body,'p',null,'case-explanation');
+  const announcement=add(body,'span',null,'sr-only',{role:'status'});
+  const controls=add(body,'div',null,'case-actions');
+  const previous=button('Previous event',()=>show(state.caseStep-1),'button button-small');
+  const next=button('Next event',()=>show(state.caseStep+1),'button button-primary button-small');
+  controls.append(previous,next);
+  const stops=steps.map((step,i)=>{
+    const item=add(list,'li');
+    const stop=button('',()=>{
+      show(i);
+      if(matchMedia('(max-width:850px)').matches){
+        frame.focus({preventScroll:true});
+        frame.scrollIntoView({block:'nearest'});
+      }
+    },'case-stop');
+    add(stop,'time',count(step.at)+' ms');
+    add(stop,'span',step.title);
+    item.append(stop);
+    return stop;
+  });
+  function show(index,announce=true){
+    if(index<0||index>=steps.length)return;
+    state.caseStep=index;
+    const event=steps[index];
+    title.textContent=event.title;
+    timestamp.textContent=count(event.at)+' ms after the run started'+
+      (event.attempt==null?'.':' · delivery '+count(event.attempt)+'.');
+    const context={
+      claimed:event.attempt===1?'The first delivery was leased to a worker.':'A later delivery of the same job ID began.',
+      'worker-killed-after-effect':'The fault was injected after the effect was recorded and before this delivery could acknowledge the job.',
+      'lease-expired':'The queue released the unacknowledged delivery so the same job could be claimed again.',
+      acknowledged:'This acknowledgement made the job terminal. The ledger records one applied effect across both deliveries.',
+    };
+    explanation.textContent=context[event.kind]??'This event came from the job’s recorded attempt history.';
+    stops.forEach((stop,i)=>{
+      if(i===index)stop.setAttribute('aria-current','step');else stop.removeAttribute('aria-current');
+    });
+    previous.setAttribute('aria-disabled',String(index===0));
+    next.setAttribute('aria-disabled',String(index===steps.length-1));
+    if(announce){
+      history.replaceState(null,'',workbenchRoute('case',{step:index}));
+      announcement.textContent='Event '+(index+1)+' of '+steps.length+'. '+event.title;
+    }
+  }
+  const [outcome]=panel(view,'What the ledger proves','subpanel');
+  add(outcome,'p','The crash event establishes that the effect had already been applied. The job ledger records a later delivery and acknowledgment, two attempts in total, and one applied effect.','panel-body');
+  show(state.caseStep,false);
+}
+
 function renderRetry(){
   heading('Retry lab','Preview retry pacing against recorded dead-letter jobs. This simulation performs no broker writes.');
   const dead=availableJobs().filter(j=>j.state==='dead');
@@ -353,37 +459,66 @@ function renderRetry(){
     form.append(button('Open dead-letter queue',()=>setRoute('dead')));
   }else{
     add(form,'p',count(included.length)+(included.length===1?' job · ':' jobs · ')+(selected.length?'selected in the dead-letter queue':'first recorded dead letters'),'hint');
-    numeric(form,'retry-rate','Rate limit, jobs/s',state.retry.rate,1,200,v=>{state.retry.rate=v;state.planned=false;});
-    numeric(form,'retry-backoff','Initial backoff, ms',state.retry.backoff,10,10000,v=>{state.retry.backoff=v;state.planned=false;});
-    numeric(form,'retry-attempts','Maximum attempts',state.retry.ceiling,1,10,v=>{state.retry.ceiling=v;state.planned=false;});
+    numeric(form,'retry-rate','Rate limit, jobs/s',state.retry.rate,1,200,v=>{state.retry.rate=v;});
+    numeric(form,'retry-backoff','Initial backoff, ms',state.retry.backoff,10,10000,v=>{state.retry.backoff=v;});
+    numeric(form,'retry-attempts','Maximum attempts',state.retry.ceiling,1,10,v=>{state.retry.ceiling=v;});
     choice(form,'retry-dependency','Simulated receiver',[['healthy','Healthy'],['transient','Fails first attempt'],['failed','Continues failing']],
-      state.retry.dependency,v=>{state.retry.dependency=v;state.planned=false;});
+      state.retry.dependency,v=>{state.retry.dependency=v;});
     const preview=button('Preview replay',()=>{state.planned=true;render('preview-retry');},'button button-primary',{id:'preview-retry'});
     form.append(preview,link('Change job selection','#dead','link-button'));
   }
   const [preview]=panel(split,'Predicted schedule');
   if(!state.planned||!included.length){add(preview,'p','Run a preview to inspect dispatch time, repeated attempts, and terminal outcomes.','empty');return;}
   const schedule=simulateRetry(included.map(j=>j.id),state.retry);
-  const completed=schedule.filter(e=>e.result==='completed').length;
-  const failed=schedule.filter(e=>e.result==='dead').length;
+  const result=summarizeRetry(schedule);
   const container=add(preview,'div',null,'retry-results');
-  metrics(container,[['Scheduled',count(schedule.length)],['Completed',count(completed)],['Dead lettered',count(failed),failed>0],['Last attempt',millis(schedule.at(-1)?.when)]]);
+  metrics(container,[
+    ['Dispatches in first second',count(result.firstSecond)],['Jobs completed',count(result.completed)],
+    ['Dead lettered',count(result.dead),result.dead>0],['Last dispatch',millis(result.lastDispatch)],
+  ]);
+  if(state.retry.rate>1){
+    const slowerRate=Math.floor(state.retry.rate/2);
+    const slower=summarizeRetry(simulateRetry(included.map(j=>j.id),{...state.retry,rate:slowerRate}));
+    const compare=add(container,'details',null,'retry-comparison');
+    add(compare,'summary','Compare with '+slowerRate+' jobs/s');
+    table(compare,['Rate',['First-second dispatches',true],['Last dispatch',true],['Completed',true],['Dead letters',true]],
+      [[state.retry.rate,result],[slowerRate,slower]].map(([rate,summary])=>[
+        count(rate)+' jobs/s',count(summary.firstSecond),millis(summary.lastDispatch),count(summary.completed),count(summary.dead),
+      ]),'Simulated dispatch rate comparison');
+    add(compare,'p','Same jobs and receiver behavior. The schedule models dispatch time and assumes immediate outcomes.','hint');
+  }
   const horizon=Math.max(1,schedule.at(-1)?.when??0);
   const strip=add(container,'div',null,'retry-strip');
   add(strip,'h3','Dispatch by attempt');
   const markers=add(strip,'div',null,'dispatch-strip',{role:'group','aria-label':'Select an attempt lane'});
   const laneCount=Math.max(...schedule.map(event=>event.attempts));
-  let activeAttempt=0;
+  let activeAttempt=0, schedulePage=0;
   const slotTable=add(preview,'div');
   function showSchedule(){
     slotTable.replaceChildren();
     const visible=activeAttempt?schedule.filter(event=>event.attempts===activeAttempt):schedule;
-    table(slotTable,['Job',['Dispatch after',true],['Attempt',true],'Prediction'],visible.map(e=>[jobName(e.id),millis(e.when),count(e.attempts),
+    const pageSize=30;
+    const pages=Math.max(1,Math.ceil(visible.length/pageSize));
+    const page=visible.slice(schedulePage*pageSize,(schedulePage+1)*pageSize);
+    table(slotTable,['Job',['Dispatch after',true],['Attempt',true],'Prediction'],page.map(e=>[jobName(e.id),millis(e.when),count(e.attempts),
       e.result==='retry'?'Retry scheduled':statusNode(e.result)]),'Simulated retry schedule');
+    if(pages>1){
+      const pager=add(slotTable,'div',null,'pagination');
+      for(const [name,delta] of [['Previous',-1],['Next',1]]){
+        const id='schedule-'+name.toLowerCase();
+        const control=button(name,()=>{
+          const nextPage=schedulePage+delta;
+          if(nextPage<0||nextPage>=pages)return;
+          schedulePage=nextPage;showSchedule();by(id)?.focus({preventScroll:true});
+        },'button button-small',{id,'aria-disabled':String(schedulePage+delta<0||schedulePage+delta>=pages)});
+        pager.append(control);
+        if(delta<0)add(pager,'span',(schedulePage+1)+' of '+pages);
+      }
+    }
   }
   Array.from({length:laneCount},(_,i)=>i+1).forEach(attempt=>{
     const lane=button('',()=>{
-      activeAttempt=activeAttempt===attempt?0:attempt;
+      activeAttempt=activeAttempt===attempt?0:attempt;schedulePage=0;
       for(const b of markers.querySelectorAll('button'))b.setAttribute('aria-pressed',String(Number(b.dataset.attempt)===activeAttempt));
       showSchedule();
     },'dispatch-lane',{'data-attempt':attempt,'aria-label':'Filter schedule to attempt '+attempt,'aria-pressed':'false'});
@@ -431,6 +566,12 @@ function renderEvidence(){
   const controls=add(toolbar,'div',null,'filters');
   choice(controls,'evidence-kind','Experiment',[['engines','Broker contracts'],['external','External Postgres worker'],['failover','JetStream failover']],
     state.evidence,v=>{state.evidence=v;state.evidenceRound='all';});
+  const report={engines,external,failover}[state.evidence];
+  if(!report){
+    add(view,'p','This evidence file could not be loaded. The published reports are still available.','empty');
+    toolbar.append(link('Published reports',reportBase+'benchmarks'));
+    return;
+  }
   if(state.evidence==='engines'){
     choice(controls,'evidence-probe','Probe',[['handoff','Stale acknowledgment'],['crash','Worker kill'],['load','Load and blackout']],
       state.probe,v=>{state.probe=v;state.evidenceRound='all';});
@@ -518,27 +659,43 @@ window.addEventListener('hashchange',()=>{
   by('workspace').focus({preventScroll:true});
   window.scrollTo({top:0,behavior:'instant'});
 });
+let importRevision=0;
 by('import-button').addEventListener('click',()=>by('import-file').click());
 by('import-file').addEventListener('change',async e=>{
   const file=e.target.files[0];
   e.target.value='';
   if(!file)return;
+  const revision=++importRevision;
   try{
     if(file.size>32*1024*1024)throw new Error('Choose a report smaller than 32 MB.');
     const report=validateReport(JSON.parse(await file.text()));
-    source=report;ledger=report;datasetName=file.name;
-    state.detail=null;state.chosen.clear();state.query='';state.tenant='all';state.page=0;state.planned=false;
+    if(revision!==importRevision)return;
+    source=report;ledger=report;datasetName=file.name;state.overviewAt=null;
+    state.detail=null;state.jobPolicy=null;state.jobSeed=null;state.chosen.clear();state.query='';state.tenant='all';state.page=0;state.planned=false;
     say('Imported locally. No report was uploaded.');
     render('import-button');
-  }catch(error){say(error.message);}
+  }catch(error){if(revision===importRevision)say(error.message);}
 });
 try{
-  const data=await Promise.all(Object.values(dataPaths).map(fetchJSON));
-  [source,ledger,engines,external,failover]=data;
-  source=validateReport(source);
-  ledger=validateReport(ledger);
-  restoreRoute();
+  const optional=async(kind,parse=report=>report)=>{
+    try{return parse(await fetchJSON(dataPaths[kind]));}catch{return undefined;}
+  };
+  const [recordings,jobLedger,engineRuns,externalRuns,failoverRuns]=await Promise.all([
+    fetchJSON(dataPaths.runtime).then(validateReport),optional('jobs',validateReport),
+    optional('engines'),optional('external'),optional('failover'),
+  ]);
+  if(!source){
+    [source,ledger,engines,external,failover]=[recordings,jobLedger,engineRuns,externalRuns,failoverRuns];
+    crashCase=ledger&&buildCrashCase(ledger);
+    restoreRoute();
+  }else{
+    [engines,external,failover]=[engineRuns,externalRuns,failoverRuns];
+    crashCase=jobLedger&&buildCrashCase(jobLedger);
+    render();
+  }
 }catch(error){
-  source=undefined;
-  view.replaceChildren(node('p',error.message,'loading',{role:'alert'}));
+  if(!source){
+    view.replaceChildren(node('p',error.message,'loading',{role:'alert'}));
+    view.append(button('Reload recordings',()=>location.reload()));
+  }
 }

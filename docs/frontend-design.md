@@ -46,3 +46,9 @@ The dithered field uses ordered quantization of sample height and measured recei
 The landing layout gives the replay the full page width to keep the trace and policy comparison legible at the same time. Both quiet-tenant wait measurements are presented on a shared linear scale. The policy selector switches the plot at the nearest recorded sample, and a frame link restores the selected policy and recorded time.
 
 The replay toolbar lets readers move one sample with Back or Next, change playback speed, and show both policies on the same chart. The second line is dashed and the readout lists both counts at the cursor time. Between samples, it displays the latest recorded count for that policy up to the cursor. Frame links preserve comparison mode.
+
+### From replay to evidence
+
+The workbench link opens the same scenario, policy, seed, and recorded sample. The job walkthrough uses the crash event to identify the affected job and joins it to the attempt history. The crash marker establishes that an effect already existed. The ledger supplies the final effect count.
+
+The landing page lists the quiet tenant's p95 queue wait for each seed measured under both policies. The retry workbench shows the effect of halving dispatch rate while holding job selection, attempt budget, backoff, and receiver behavior fixed. The simulation assumes immediate outcomes and reports dispatch times.

@@ -133,11 +133,18 @@ export function createChart(root, {samples, faults, restoreMS, onSeek}) {
       seek(selected);
     });
   }
+  function pauseWhenHidden(){if(document.hidden&&playing)pause();}
+  document.addEventListener('visibilitychange',pauseWhenHidden);
+  const visibility=new IntersectionObserver(([entry])=>{if(!entry.isIntersecting&&playing)pause();});
+  visibility.observe(canvas);
   const observer=new ResizeObserver(resize);
   observer.observe(canvas);
   seek(selected);
   return {
     seekMS(ms){pause();seek(pick(ms));},
-    dispose(){pause();observer.disconnect();},
+    dispose(){
+      pause();observer.disconnect();visibility.disconnect();
+      document.removeEventListener('visibilitychange',pauseWhenHidden);
+    },
   };
 }

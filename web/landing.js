@@ -1,9 +1,10 @@
+import {pairedQuietWait, workbenchRoute} from './model.js';
 import {createNumberTicker} from './vendor/beui-number-ticker.js';
 import {revealAt} from './vendor/evilcharts-hover-reveal.js';
 
 const workbenchRoutes = new Set(['#overview', '#jobs', '#dead', '#retry', '#evidence']);
 function redirectLegacyRoute() {
-  if (!workbenchRoutes.has(location.hash)) return false;
+  if (!workbenchRoutes.has(location.hash.split('?')[0])) return false;
   location.replace(new URL('./workbench.html' + location.hash, location.href));
   return true;
 }
@@ -49,6 +50,7 @@ async function initializeTrace() {
   const response = await fetch('./data/suite-arm64.json');
   if (!response.ok) throw new Error('Report unavailable');
   const report = await response.json();
+  renderSeedEvidence(report);
   const scenario = report.scenarios.find(s => s.name === 'noisy-tenant');
   const runs = report.trials.filter(r => r.scenario === 'noisy-tenant' && r.seed === 42 && ['fair', 'fixed'].includes(r.policy));
   if (!scenario || runs.length !== 2) throw new Error('Preview runs unavailable');
@@ -66,6 +68,7 @@ async function initializeTrace() {
   const slider = document.getElementById('trace-time');
   const phase = document.getElementById('trace-phase');
   const share = document.getElementById('share-replay');
+  const workbench = document.getElementById('open-frame');
   const frameURL = document.getElementById('frame-url');
   const shareFeedback = document.getElementById('share-feedback');
   const output = document.getElementById('trace-sample');
@@ -227,6 +230,9 @@ async function initializeTrace() {
     slider.value = String(index);
     slider.setAttribute('aria-valuetext', time + ', ' + jobs + ' outstanding jobs');
     output.textContent = time + ' · ' + jobs;
+    workbench.href = './workbench.html' + workbenchRoute('overview', {
+      scenario: scenario.name, policy: activePolicy, seed: runByPolicy.get(activePolicy).seed, at: selected.at_ms,
+    });
     back.setAttribute('aria-disabled', String(index === 0));
     nextSample.setAttribute('aria-disabled', String(index === samples.length - 1));
     if (comparing) updateComparison(selected);
@@ -335,7 +341,7 @@ async function initializeTrace() {
     }
   });
   share.addEventListener('blur', () => {
-    share.textContent = 'Copy frame link ↗';
+    share.textContent = 'Copy frame link';
     shareFeedback.textContent = '';
   });
   play.addEventListener('click', () => playing ? pause() : start());
@@ -424,4 +430,24 @@ async function initializeTrace() {
   }
   pause();
   for (const control of [...chapters, ...policies, slider, play, heroPlay, share, speed, back, nextSample, compare]) control.disabled = false;
+}
+
+function renderSeedEvidence(report) {
+  const rows = pairedQuietWait(report, 'noisy-tenant');
+  const body = document.getElementById('seed-results');
+  for (const {seed, fair, fixed} of rows) {
+    const row = body.insertRow();
+    const heading = document.createElement('th');
+    heading.scope = 'row';
+    heading.textContent = seed;
+    row.append(heading);
+    row.insertCell().textContent = formatCount.format(fair) + ' ms';
+    row.insertCell().textContent = formatCount.format(fixed) + ' ms';
+    const inspect = document.createElement('a');
+    inspect.textContent = 'Inspect';
+    inspect.setAttribute('aria-label', 'Inspect fair queue seed ' + seed + ' in the workbench');
+    inspect.href = './workbench.html' + workbenchRoute('overview', {scenario: 'noisy-tenant', policy: 'fair', seed});
+    row.insertCell().append(inspect);
+  }
+  document.getElementById('seed-evidence').hidden = !rows.length;
 }

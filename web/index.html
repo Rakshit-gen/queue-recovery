@@ -35,7 +35,10 @@
       <section class="trace" id="demo" aria-labelledby="trace-title">
         <header class="trace-head">
           <div><h2 id="trace-title">The receiver outage</h2><p>Noisy tenant · seed 42</p></div>
-          <button class="share" id="share-replay" type="button" disabled>Copy frame link <span aria-hidden="true">↗</span></button>
+          <div class="trace-actions">
+            <a class="share" id="open-frame" href="./workbench.html#overview">Inspect in workbench <span aria-hidden="true">↗</span></a>
+            <button class="share" id="share-replay" type="button" disabled>Copy frame link</button>
+          </div>
           <span class="sr-only" id="share-feedback" role="status"></span>
         </header>
         <input class="frame-url" id="frame-url" aria-label="Replay frame link" type="url" readonly hidden>
@@ -111,10 +114,22 @@
           <div><strong>7</strong><span>leader failures tested</span></div>
         </div>
         <div class="evidence-list">
-          <details name="recovery-cases" open><summary>A worker dies after committing<i aria-hidden="true"></i></summary><div class="evidence-body"><p>The replacement worker sees the same job. PostgreSQL records a second delivery attempt and keeps exactly one effect.</p><a href="https://github.com/Rakshit-gen/queue-recovery/blob/main/benchmarks/EXTERNAL.md">Worker crash results <span aria-hidden="true">↗</span></a></div></details>
+          <details name="recovery-cases" open><summary>A worker dies after committing<i aria-hidden="true"></i></summary><div class="evidence-body"><p>The replacement worker sees the same job. PostgreSQL records a second delivery attempt and keeps exactly one effect.</p><div class="case-links"><a href="./workbench.html#case">Follow one job <span aria-hidden="true">↗</span></a><a href="https://github.com/Rakshit-gen/queue-recovery/blob/main/benchmarks/EXTERNAL.md">External worker results <span aria-hidden="true">↗</span></a></div></div></details>
           <details name="recovery-cases"><summary>A stale worker acknowledges<i aria-hidden="true"></i></summary><div class="evidence-body"><p>The guarded Redis adapter rejects an old delivery generation, even when the replacement reuses the consumer name.</p><a href="./workbench.html#evidence">Broker contracts <span aria-hidden="true">↗</span></a></div></details>
           <details name="recovery-cases"><summary>A stream loses its leader<i aria-hidden="true"></i></summary><div class="evidence-body"><p>Across three JetStream nodes and seven leader kills, every confirmed publish was reconciled against the effect journal.</p><a href="https://github.com/Rakshit-gen/queue-recovery/blob/main/benchmarks/FAILOVER.md">Failover results <span aria-hidden="true">↗</span></a></div></details>
         </div>
+        <details class="seed-evidence" id="seed-evidence" hidden>
+          <summary>Compare all recorded seeds<i aria-hidden="true"></i></summary>
+          <div class="evidence-body">
+            <p>Each row compares the 95th-percentile wait for the quiet tenant before its first delivery. Both policies used the same seed.</p>
+            <table class="seed-table">
+              <caption class="sr-only">Quiet tenant queue wait by seed</caption>
+              <thead><tr><th scope="col">Seed</th><th scope="col">Fair queue</th><th scope="col">Shared FIFO</th><th scope="col"><span class="sr-only">Workbench links</span></th></tr></thead>
+              <tbody id="seed-results"></tbody>
+            </table>
+            <a href="https://github.com/Rakshit-gen/queue-recovery/blob/main/benchmarks/suite-arm64.json">View the raw runs <span aria-hidden="true">↗</span></a>
+          </div>
+        </details>
       </section>
       <section class="wrap reproduce" id="reproduce" aria-labelledby="repro-title">
         <div><h2 id="repro-title">Run the same test.</h2><p>The external worker demo starts disposable local Redis and Postgres instances. It needs Go, Redis and PostgreSQL on PATH.</p></div>
