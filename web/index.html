@@ -43,6 +43,7 @@
             <div class="trace-middle">
               <span><i aria-hidden="true"></i> Outstanding jobs</span>
               <span><i aria-hidden="true"></i> Receiver fault</span>
+              <span class="trace-alternate" id="trace-alternate" hidden><i aria-hidden="true"></i><span></span></span>
               <span id="trace-phase">Recovery begins</span>
             </div>
             <canvas aria-hidden="true"></canvas>
@@ -55,6 +56,25 @@
               <button type="button" data-chapter="0" disabled>Load starts</button>
               <button type="button" data-chapter="1" disabled>Receiver fails</button>
               <button type="button" data-chapter="2" disabled>Recovery begins</button>
+            </div>
+            <div class="replay-tools" role="group" aria-label="Replay controls">
+              <div class="step-controls" role="group" aria-label="Move one recorded sample">
+                <button type="button" id="trace-back" aria-label="Previous sample" disabled><span aria-hidden="true">←</span> Back</button>
+                <button type="button" id="trace-next" aria-label="Next sample" disabled>Next <span aria-hidden="true">→</span></button>
+              </div>
+              <label for="trace-speed">Speed <select id="trace-speed" disabled>
+                <option value="0.5">½×</option>
+                <option value="1" selected>1×</option>
+                <option value="2">2×</option>
+              </select></label>
+              <button class="compare-control" id="trace-compare" type="button" aria-pressed="false" disabled>Show both policies</button>
+            </div>
+            <div class="frame-comparison" id="frame-comparison" hidden>
+              <p>Jobs still waiting or running at <span id="compare-time"></span></p>
+              <dl>
+                <div><dt>Fair queue</dt><dd id="compare-fair"></dd></div>
+                <div><dt>Shared FIFO</dt><dd id="compare-fixed"></dd></div>
+              </dl>
             </div>
             <noscript><p class="trace-notice">Enable JavaScript for replay or browse the <a href="#findings">recorded findings</a>.</p></noscript>
           </div>

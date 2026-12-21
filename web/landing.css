@@ -198,3 +198,26 @@ h1 em { color: #38604c; }
   #trace-phase { margin-left: 0; }
 }
 .frame-url { width: calc(100% - 36px); margin: 10px 18px 0; padding: 8px; background: var(--ink); color: var(--cream); border: 1px solid var(--line); font: 12px ui-monospace, monospace; }
+
+.replay-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-inline: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+.step-controls { display: flex; gap: 16px; }
+.replay-tools button, .replay-tools select, .compare-control { min-height: 44px; border: 0; background: transparent; color: var(--cream); font: inherit; }
+.replay-tools button { padding: 0; }
+.replay-tools button[aria-disabled="true"] { opacity: .6; cursor: default; }
+.replay-tools button:not([aria-disabled="true"]):hover { color: var(--mint); }
+.replay-tools button span { color: var(--mint); }
+.replay-tools label { display: flex; align-items: center; gap: 7px; }
+.replay-tools select { color-scheme: dark; padding: 0 5px; cursor: pointer; }
+.compare-control { padding: 0 7px; color: var(--mint); text-align: center; white-space: nowrap; }
+.compare-control:hover, .compare-control[aria-pressed="true"] { background: #30473a; }
+.trace-middle .trace-alternate[hidden] { display: none; }
+.trace-middle .trace-alternate i { width: 12px; height: 0; border-top: 2px dashed #a6d6e6; background: none; }
+.frame-comparison { margin: 0 18px 10px; padding: 0 0 8px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+.frame-comparison p { margin-block: 9px 3px; }
+.frame-comparison dl { display: flex; flex-wrap: wrap; column-gap: 22px; margin: 0; }
+.frame-comparison dl div { display: flex; align-items: baseline; gap: 7px; }
+.frame-comparison dt { display: flex; align-items: center; gap: 4px; }
+.frame-comparison dt::before { content: ""; width: 9px; border-top: 2px solid #e2ebcc; }
+.frame-comparison dt[data-alternate]::before { border-top: 2px dashed #a6d6e6; }
+.frame-comparison dd { margin: 0; color: var(--cream); font-variant-numeric: tabular-nums; }
+@media (max-width: 540px) { .replay-tools, .frame-comparison { margin-inline: 9px; } }

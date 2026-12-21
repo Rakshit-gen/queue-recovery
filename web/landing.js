@@ -70,6 +70,16 @@ async function initializeTrace() {
   const shareFeedback = document.getElementById('share-feedback');
   const output = document.getElementById('trace-sample');
   const play = document.getElementById('trace-play');
+  const speed = document.getElementById('trace-speed');
+  const back = document.getElementById('trace-back');
+  const nextSample = document.getElementById('trace-next');
+  const compare = document.getElementById('trace-compare');
+  const comparison = document.getElementById('frame-comparison');
+  const comparisonTime = document.getElementById('compare-time');
+  const contrast = document.getElementById('trace-alternate');
+  const comparisonCounts = new Map(['fair', 'fixed'].map(policy => [
+    policy, document.getElementById('compare-' + policy),
+  ]));
   const heroPlay = document.getElementById('hero-play');
   const chapters = [...container.querySelectorAll('[data-chapter]')];
   const policies = [...container.querySelectorAll('[data-policy]')];
@@ -84,10 +94,33 @@ async function initializeTrace() {
   const query = new URLSearchParams(location.search);
   const sharedTime = query.has('at') ? Number(query.get('at')) : NaN;
   let activePolicy = 'fair', positioned = false;
-  let playing = false, frame = 0, startTime = 0, startSample = 0;
+  let playing = false, frame = 0, startTime = 0, startSample = 0, rate = Number(speed.value);
+  let comparing = query.get('compare') === '1';
   const x = ms => 41 + (width - 60) * ms / end;
   const y = jobs => 10 + (height - 34) * (1 - jobs / scale);
   const inFault = ms => faults.some(fault => ms >= fault.from_ms && ms < fault.to_ms);
+
+  const otherPolicy = () => activePolicy === 'fair' ? 'fixed' : 'fair';
+  const timeAt = now => startSample + (now - startTime) * rate;
+
+  function paintLine(points, color) {
+    ctx.strokeStyle = color;
+    ctx.beginPath();
+    let previous = null;
+    for (const point of points) {
+      if (!point) continue;
+      const at = x(point.at_ms);
+      const value = y(outstanding(point));
+      if (previous) {
+        ctx.lineTo(at, y(outstanding(previous)));
+        ctx.lineTo(at, value);
+      } else {
+        ctx.moveTo(at, value);
+      }
+      previous = point;
+    }
+    ctx.stroke();
+  }
 
   // Rasterize once per policy and size. Playback reveals the recorded field
   // up to the cursor. The amount of texture above the baseline follows backlog.
@@ -159,23 +192,13 @@ async function initializeTrace() {
       ctx.globalAlpha = 1;
     }
     const [before, after] = revealAt(samples, index);
-    for (const [points, color] of [[after, '#849680'], [before, '#e2ebcc']]) {
-      ctx.strokeStyle = color;
-      ctx.beginPath();
-      let previous = null;
-      for (const point of points) {
-        if (!point) continue;
-        const at = x(point.at_ms);
-        const value = y(outstanding(point));
-        if (previous) {
-          ctx.lineTo(at, y(outstanding(previous)));
-          ctx.lineTo(at, value);
-        } else {
-          ctx.moveTo(at, value);
-        }
-        previous = point;
-      }
-      ctx.stroke();
+    paintLine(after, '#849680');
+    paintLine(before, '#e2ebcc');
+    if (comparing) {
+      ctx.setLineDash([4, 3]);
+      ctx.lineWidth = 1.5;
+      paintLine(runByPolicy.get(otherPolicy()).samples, '#a6d6e6');
+      ctx.lineWidth = 1;
     }
     ctx.strokeStyle = inFault(samples[index].at_ms) ? '#f3b477' : '#dce9ca';
     ctx.setLineDash([2, 3]);
@@ -204,6 +227,9 @@ async function initializeTrace() {
     slider.value = String(index);
     slider.setAttribute('aria-valuetext', time + ', ' + jobs + ' outstanding jobs');
     output.textContent = time + ' · ' + jobs;
+    back.setAttribute('aria-disabled', String(index === 0));
+    nextSample.setAttribute('aria-disabled', String(index === samples.length - 1));
+    if (comparing) updateComparison(selected);
     const chapter = moments.findLastIndex(moment => moment <= selected.at_ms);
     phase.textContent = chapters[chapter].textContent;
     phase.toggleAttribute('data-fault', inFault(selected.at_ms));
@@ -214,6 +240,30 @@ async function initializeTrace() {
     draw();
   }
 
+  function updateComparison(selected) {
+    comparisonTime.textContent = formatTime(selected.at_ms);
+    for (const [policy, count] of comparisonCounts) {
+      const points = runByPolicy.get(policy).samples;
+      // The stepped line holds the previous observed value until the next sample.
+      // Stop at the end of each recording instead of projecting it forward.
+      const point = selected.at_ms <= points.at(-1).at_ms
+        ? points.findLast(sample => sample.at_ms <= selected.at_ms)
+        : null;
+      count.textContent = point ? formatCount.format(outstanding(point)) : 'Run ended';
+    }
+  }
+
+  function renderComparison() {
+    compare.setAttribute('aria-pressed', String(comparing));
+    comparison.hidden = contrast.hidden = !comparing;
+    for (const [policy, count] of comparisonCounts) {
+      const label = count.previousElementSibling;
+      const alternate = policy === otherPolicy();
+      label.toggleAttribute('data-alternate', alternate);
+      if (alternate) contrast.lastElementChild.textContent = label.textContent;
+    }
+  }
+
   function pause() {
     playing = false;
     cancelAnimationFrame(frame);
@@ -222,7 +272,7 @@ async function initializeTrace() {
 
   function tick(now) {
     if (!playing) return;
-    const elapsed = startSample + now - startTime;
+    const elapsed = timeAt(now);
     const next = closest(elapsed);
     if (next !== index) show(next);
     if (elapsed >= samples.at(-1).at_ms) {
@@ -245,6 +295,7 @@ async function initializeTrace() {
   function select(policy) {
     if (playing) pause();
     activePolicy = policy;
+    renderComparison();
     for (const control of policies) control.setAttribute('aria-pressed', String(control.dataset.policy === policy));
     const prior = samples[index]?.at_ms ?? scenario.measure_recovery_from_ms;
     const run = runByPolicy.get(policy);
@@ -267,6 +318,8 @@ async function initializeTrace() {
     const url = new URL(location.href);
     url.searchParams.set('policy', activePolicy);
     url.searchParams.set('at', samples[index].at_ms);
+    if (comparing) url.searchParams.set('compare', '1');
+    else url.searchParams.delete('compare');
     url.hash = 'demo';
     try {
       await navigator.clipboard.writeText(url.href);
@@ -286,6 +339,28 @@ async function initializeTrace() {
     shareFeedback.textContent = '';
   });
   play.addEventListener('click', () => playing ? pause() : start());
+  speed.addEventListener('change', () => {
+    if (playing) {
+      const now = performance.now();
+      startSample = timeAt(now);
+      startTime = now;
+    }
+    rate = Number(speed.value);
+  });
+  for (const [control, distance] of [[back, -1], [nextSample, 1]]) {
+    control.addEventListener('click', () => {
+      if (control.getAttribute('aria-disabled') === 'true') return;
+      positioned = true;
+      pause();
+      show(index + distance);
+    });
+  }
+  compare.addEventListener('click', () => {
+    comparing = !comparing;
+    renderComparison();
+    if (comparing) updateComparison(samples[index]);
+    draw();
+  });
   for (const [i, button] of chapters.entries()) {
     button.toggleAttribute('data-fault', inFault(moments[i]));
     button.addEventListener('click', () => {
@@ -348,5 +423,5 @@ async function initializeTrace() {
     show(closest(sharedTime));
   }
   pause();
-  for (const control of [...chapters, ...policies, slider, play, heroPlay, share]) control.disabled = false;
+  for (const control of [...chapters, ...policies, slider, play, heroPlay, share, speed, back, nextSample, compare]) control.disabled = false;
 }

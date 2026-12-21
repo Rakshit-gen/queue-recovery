@@ -44,3 +44,5 @@ Image prompt:
 The dithered field uses ordered quantization of sample height and measured receiver fault intervals. The cursor marks the sample under inspection and the stepped trace retains the actual values. Dither cells form a texture and carry no per-job meaning.
 
 The landing layout gives the replay the full page width to keep the trace and policy comparison legible at the same time. Both quiet-tenant wait measurements are presented on a shared linear scale. The policy selector switches the plot at the nearest recorded sample, and a frame link restores the selected policy and recorded time.
+
+The replay toolbar lets readers move one sample with Back or Next, change playback speed, and show both policies on the same chart. The second line is dashed and the readout lists both counts at the cursor time. Between samples, it displays the latest recorded count for that policy up to the cursor. Frame links preserve comparison mode.
